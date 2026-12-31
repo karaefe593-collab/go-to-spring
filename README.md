@@ -101,3 +101,4 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - Speaking practice now has 44 dialogues sorted by level, from A1 to C1
 - Longer speaking rounds: 12 sentences or 15 words
 - An open window now tells you when a new version is ready
+- The level test now mixes vocabulary, grammar and sentence questions, ten per level
