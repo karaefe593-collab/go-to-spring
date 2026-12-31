@@ -6128,7 +6128,7 @@ body.pl-run #pl-desc,body.pl-run #pl-set{display:none}
                         </div>
                     </div>
 
-                    <div onclick="flipFlashcard()" class="perspective-1000 w-full h-64 sm:h-72 cursor-pointer select-none mb-4">
+                    <div onclick="flipFlashcard()" style="height:12.5rem" class="perspective-1000 w-full cursor-pointer select-none mb-4">
                         <div id="fc-inner" class="relative w-full h-full transform-style-3d">
                             <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow p-5 flex flex-col items-center justify-center text-center">
                                 <span id="fc-rank-badge" class="text-xs font-extrabold px-3 py-0.5 rounded-full bg-brand-50 text-brand-600 mb-3">#1 • Bağlaç/Edat</span>
@@ -6144,9 +6144,9 @@ body.pl-run #pl-desc,body.pl-run #pl-set{display:none}
                         </div>
                     </div>
 
+                    <div id="fc-secenek" class="mb-4"></div>
                     <div class="flex justify-center gap-2.5">
                         <button onclick="prevFlashcard()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold">← Önceki</button>
-                        <button onclick="markCardLearned()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-extrabold">Öğrendim (+10 XP)</button>
                         <button onclick="nextFlashcard()" class="px-4 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold">Sonraki →</button>
                     </div>
                 </div>
@@ -7778,20 +7778,35 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
             fcPos = 0; fcFlipped = false; document.getElementById('fc-inner').classList.remove('rotate-y-180'); updateFlashcardDisplay();
         }
         function shuffleFlashcards() { fcDeck.sort(() => Math.random() - 0.5); fcPos = 0; updateFlashcardDisplay(); }
-        function flipFlashcard() { fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlipped); }
+        function flipFlashcard() { if (fcSecim === null) return showToast('Önce anlamını seç, sonra kart dönsün', 'info'); fcFlipped = !fcFlipped; document.getElementById('fc-inner').classList.toggle('rotate-y-180', fcFlipped); }
         function updateFlashcardDisplay() {
             const c = fcDeck[fcPos];
             document.getElementById('fc-counter').textContent = `${fcPos + 1} / ${fcDeck.length}`;
             document.getElementById('fc-rank-badge').textContent = `#${c.rank} • ${c.type}`;
             document.getElementById('fc-word').textContent = c.word;
             document.getElementById('fc-pron').textContent = `(${c.pron})`;
+            ['fc-meaning', 'fc-ex-en', 'fc-ex-tr'].forEach(id => document.getElementById(id).textContent = ''); // cevap verilmeden görünmesin
+            fcSoru();
+        }
+        // Kartın cevabını uygulama kontrol eder
+        var fcSecim = null, fcSik = [];
+        function fcSoru() { fcSecim = null; if (window.soruSec && fcDeck[fcPos]) { fcSik = soruSec(fcDeck[fcPos]); fcSikCiz(); } }
+        function fcSikCiz() {
+            const c = fcDeck[fcPos], bitti = fcSecim !== null;
+            document.getElementById('fc-secenek').innerHTML = (bitti ? `<p role="status" class="text-center text-sm font-extrabold mb-2">${fcSik[fcSecim] === c ? '✅ Doğru!' : '❌ Doğrusu: ' + c.meaning}</p>` : '') + sikHtml(fcSik, c, fcSecim, 'fcSec');
+        }
+        function fcSec(n) {
+            if (fcSecim !== null) return;
+            const c = fcDeck[fcPos], ok = fcSik[n] === c; fcSecim = n;
             document.getElementById('fc-meaning').textContent = c.meaning;
             document.getElementById('fc-ex-en').textContent = c.exEn;
             document.getElementById('fc-ex-tr').textContent = c.exTr;
+            fcFlipped = true; document.getElementById('fc-inner').classList.add('rotate-y-180');
+            if (ok && !state.learnedIds.includes(c.id)) { state.learnedIds.push(c.id); state.score += 10; }
+            srsMark(c.word, ok); updateAllStatsUI(); if (window.FX) ok ? FX.ok() : FX.bad(); fcSikCiz();
         }
         function nextFlashcard() { fcFlipped = false; document.getElementById('fc-inner').classList.remove('rotate-y-180'); fcPos = (fcPos + 1) % fcDeck.length; updateFlashcardDisplay(); }
         function prevFlashcard() { fcFlipped = false; document.getElementById('fc-inner').classList.remove('rotate-y-180'); fcPos = (fcPos - 1 + fcDeck.length) % fcDeck.length; updateFlashcardDisplay(); }
-        function markCardLearned() { const c = fcDeck[fcPos]; if (!state.learnedIds.includes(c.id)) { state.learnedIds.push(c.id); state.score += 10; saveAppState(); updateAllStatsUI(); } nextFlashcard(); }
         function speakCurrentCard() { speakText(fcDeck[fcPos].word); }
 
         function startQuiz() {
@@ -9274,17 +9289,18 @@ html.dark .rv{background:rgba(15,23,42,.8)}
     else if(c.due<=day()){c.box=Math.min(c.box+1,5);c.due=day(GAP[c.box]);}
     saveAppState();
   };
-  let cur=null, shown=false;
+  let R=null, geri=[]; // R: ekrandaki soru, geri: bugün yanlış bilinip sona atılanlar
   function render(){
     state.learnedIds.forEach(id=>{const w=WORDS_1000[id-1]; if(w){const k=w.word.toLowerCase(); if(!all()[k]) all()[k]={box:0,due:day(),wrong:0};}});
     saveAppState();
-    const due=Object.keys(all()).filter(k=>all()[k].due<=day()&&find(k)); cur=due[0]; const w=cur&&find(cur);
+    const due=Object.keys(all()).filter(k=>all()[k].due<=day()&&find(k)).sort((a,b)=>geri.indexOf(a)-geri.indexOf(b));
+    if(!R||(R.sec===null&&!due.includes(R.k))) R=due.length?{k:due[0],w:find(due[0]),s:soru(find(due[0])),sec:null}:null;
+    const w=R&&R.w;
     const bad=Object.keys(all()).filter(k=>all()[k].wrong&&all()[k].box<3&&find(k)).sort((a,b)=>all()[b].wrong-all()[a].wrong);
     document.getElementById('module-review').innerHTML=
       `<div class="rv"><h2 class="font-black">Bugünkü tekrar: ${due.length} kelime</h2>`+
-      (w?`<p class="text-3xl font-black" style="margin:1rem">${w.word}</p>`+(shown
-          ?`<p><b>${w.meaning}</b><br>${w.exEn}<br>${w.exTr}</p><button onclick="rvAns(false)">Bilemedim</button><button onclick="rvAns(true)">Bildim</button>`
-          :`<button onclick="rvShow()">Anlamını göster</button>`)
+      (w?`<p class="text-3xl font-black" style="margin:1rem">${w.word} <button onclick="rvSes()" aria-label="Dinle" style="margin:0;padding:.3rem .6rem;font-size:1rem">🔊</button></p>`+sikHtml(R.s,w,R.sec,'rvSec')+
+          (R.sec===null?'':`<p role="status" style="margin:.75rem 0">${R.s[R.sec]===w?'✅ Doğru!':'❌ Doğrusu: <b>'+w.meaning+'</b>'}<br>${w.exEn}<br>${w.exTr}</p><button onclick="rvDevam()">Devam ▶</button>`)
         :'<p>Bugünlük tekrar yok. Yeni kelime öğrendikçe burası dolar.</p>')+
       `</div><div class="rv" style="margin-top:1rem"><h2 class="font-black">Hata defteri (${bad.length})</h2>`+
       (bad.length?`<ul>${bad.map(k=>`<li><b>${find(k).word}</b><span>${find(k).meaning}</span><span>${all()[k].wrong} hata</span></li>`).join('')}</ul><button onclick="hdBasla()" style="margin-top:1rem;background:#059669;color:#fff;border-color:#059669">💪 Hatalarımı çalış</button>`:'<p>Henüz hata yok.</p>')+'</div>';
@@ -9297,8 +9313,11 @@ html.dark .rv{background:rgba(15,23,42,.8)}
     for(const x of kar(WORDS_1000.filter(x=>x.type===w.type)).concat(kar(WORDS_1000.slice()))){ if(s.length===4) break; if(!ad.has(x.meaning)){ad.add(x.meaning);s.push(x);} }
     return kar(s);
   };
-  function hdCiz(){
-    const kutu=document.getElementById('module-review');
+  window.soruSec=soru;
+  // dört seçenek ve "Bilmiyorum" (-1); cevaptan sonra doğrusu yeşil, yanlış seçim kırmızı
+  window.sikHtml=(s,w,c,fn)=>s.map((x,n)=>`<button ${c===null?'':'disabled'} onclick="${fn}(${n})" style="display:block;width:100%;margin:.5rem 0;padding:.75rem;border:1px solid #94a3b8;border-radius:.75rem;font-weight:700;${c===null?'':x===w?'background:#059669;color:#fff;':n===c?'background:#e11d48;color:#fff;':'opacity:.55;'}">${x.meaning}</button>`).join('')+
+    (c===null?`<button onclick="${fn}(-1)" style="display:block;margin:.5rem auto 0;padding:.5rem 1rem;font-size:.85rem;font-weight:700;opacity:.75">Bilmiyorum</button>`:'');
+  function hdCiz(){    const kutu=document.getElementById('module-review');
     if(!H.q.length){
       kutu.innerHTML=`<div class="rv"><p class="text-4xl">${H.ilk===H.top?'🎉':'🌱'}</p><h2 class="font-black">İlk denemede ${H.ilk}/${H.top} doğru</h2><p style="margin:.75rem 0">Bir kelimeyi farklı günlerde üst üste doğru bildikçe defterden silinir.</p><button onclick="hdBitir()">Tekrar sayfasına dön</button></div>`;
       return;
@@ -9324,9 +9343,14 @@ html.dark .rv{background:rgba(15,23,42,.8)}
     const x=H.q.shift(); if(x.s[H.sec]!==x.w&&!x.t) H.q.push({w:x.w,s:soru(x.w),t:1});
     H.sec=null; hdCiz();
   };
-  window.hdBitir=()=>{H=null;shown=false;render();};
-  window.rvShow=()=>{shown=true;render();};
-  window.rvAns=ok=>{srsMark(cur,ok);shown=false;render();window.adimBitti&&adimBitti('review');};
+  window.hdBitir=()=>{H=null;R=null;render();};
+  window.rvSes=()=>R&&speakText(R.w.word);
+  window.rvSec=n=>{
+    if(!R||R.sec!==null) return; const ok=R.s[n]===R.w; R.sec=n;
+    geri=geri.filter(k=>k!==R.k); if(!ok) geri.push(R.k);
+    srsMark(R.k,ok); if(window.FX) ok?FX.ok():FX.bad(); render();
+  };
+  window.rvDevam=()=>{if(!R||R.sec===null)return;R=null;render();window.adimBitti&&adimBitti('review');};
   const sec=document.createElement('section'); sec.id='module-review'; sec.className='module-view hidden';
   document.getElementById('module-flashQuiz').after(sec);
   [['nav-',''],['mob-nav-','flex-col ']].forEach(([p,col])=>{
@@ -9336,7 +9360,7 @@ html.dark .rv{background:rgba(15,23,42,.8)}
     ref.parentElement.appendChild(more);
   });
   const prev=window.switchMainModule;
-  window.switchMainModule=function(m){prev(m); if(m==='review'){shown=false;render();}};
+  window.switchMainModule=function(m){prev(m); if(m==='review'){R=null;render();}};
 })();
 </script>
 <script>document.addEventListener('DOMContentLoaded',()=>{if(!state.a1fix){state.learnedIds=state.learnedIds.filter(i=>![350, 357, 364, 369, 413, 423, 426, 428, 448, 449, 464, 479, 489, 508, 549, 550, 551, 552, 554, 556, 565, 578, 581, 586, 589, 591, 593, 596, 619, 692, 707, 711, 722, 726, 731, 746, 753, 786, 795, 813, 823, 856, 866, 874, 875, 883, 886, 887, 890, 920, 992, 993, 994, 999].includes(i));state.a1fix=1;saveAppState();updateAllStatsUI();}if(state.v1000)return;state.learnedIds=state.learnedIds.filter(i=>i<=319);state.v1000=1;saveAppState();updateAllStatsUI();});</script>

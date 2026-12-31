@@ -87,3 +87,4 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - The home screen shows a single step; finishing it unlocks the next: new words, review, listen and write, reading
 - The menu went down to three buttons, with everything else under "All sections"
 - The welcome guide went from 15 pages to 4
+- Word cards and review are now real questions: you pick the meaning and the app checks the answer
