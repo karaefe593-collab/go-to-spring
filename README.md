@@ -89,3 +89,4 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - The welcome guide went from 15 pages to 4
 - Word cards and review are now real questions: you pick the meaning and the app checks the answer
 - The home screen also has four shortcuts, a word of the day and a small progress row
+- Speaking practice now has 44 dialogues sorted by level, from A1 to C1
