@@ -77,3 +77,8 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - Sentence dictation: listen to a sentence, write it, and see which words you missed
 - Drifting leaves in the background, which can be turned off in the settings
 - Libraries bundled into the app and unused old code removed
+
+### 9. Personal profiles (January 1, 2027)
+- Everyone sharing a device can have their own name, icon and progress
+- Profiles stay on the device; no sign-up, no password
+- Picks an English voice for reading aloud, and warns when the browser has none

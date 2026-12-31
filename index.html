@@ -2535,7 +2535,13 @@ body.pl-run #pl-desc,body.pl-run #pl-set{display:none}
     }
   }catch(e){}
   window.W1000_KAYIT=ek||'';
-  window.W1000_USER='ben'; window.W1000_NAME='';
+  // Profiller: her kişinin ilerlemesi bu cihazda ayrı kayıtta durur. İlk profil eski kaydı kullanır.
+  var liste=[], temiz=function(a){ return String(a||'').replace(/[<>&"'`\\]/g,'').trim().slice(0,20); };
+  try{ liste=(JSON.parse(localStorage.getItem('gts_profiller'))||[]).filter(function(x){return x&&typeof x.k==='string';}).map(function(x){return {k:x.k,ad:temiz(x.ad),s:temiz(x.s).slice(0,4)||'🙂'};}); }catch(e){}
+  var ben=liste.filter(function(x){return x.k===window.W1000_KAYIT;})[0];
+  window.GTS_P={liste:liste,ben:ben||null,temiz:temiz};
+  window.W1000_EK=/^_p/.test(window.W1000_KAYIT)?window.W1000_KAYIT:'';
+  window.W1000_USER='ben'; window.W1000_NAME=ben?ben.ad:'';
 })();
 </script>
 
@@ -7847,7 +7853,7 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
         function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
         function exportProgressJSON() {
             const a = document.createElement('a'); a.href = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(state));
-            a.download = "word1000_tr_yedek.json"; document.body.appendChild(a); a.click(); a.remove();
+            a.download = "go-to-spring-yedek" + (window.W1000_NAME ? "-" + window.W1000_NAME.replace(/\s+/g, "-") : "") + ".json"; document.body.appendChild(a); a.click(); a.remove();
         }
         function importProgressJSON(e) {
             const f = e.target.files[0]; if (!f) return;
@@ -9825,6 +9831,8 @@ setTimeout(function(){
     <button type="button" onclick="ayarKapat();belgeAc()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Başarı belgelerim</button>
     <p class="text-xs font-extrabold">💾 İlerleme</p>
     <button type="button" onclick="ayarKapat();openBackupModal()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Yedek indir / yükle</button>
+    <p class="text-xs font-extrabold">👤 Profil</p>
+    <button type="button" onclick="ayarKapat();profilAc()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Profil değiştir / ekle</button>
     <p class="text-xs font-extrabold">🍃 Görünüm</p>
     <label class="flex items-center justify-between gap-2 text-xs">Arka planda süzülen yapraklar<input type="checkbox" id="ayar-yaprak" onchange="yaprakAyar(this.checked)" style="width:20px;height:20px;accent-color:#059669"></label>
     <p class="text-xs font-extrabold">📲 Uygulamayı kur</p>
@@ -9858,7 +9866,7 @@ setTimeout(function(){
   const gecti = x => (state[x[1]] || 0) >= x[3];
   window.belgeAc = () => {
     secili = null; el('belge-tuval').style.display = el('belge-indir').style.display = 'none';
-    el('belge-ad').value = localStorage.getItem('word1000_cert_name') || '';
+    el('belge-ad').value = localStorage.getItem('word1000_cert_name' + window.W1000_EK) || window.W1000_NAME || '';
     el('belge-liste').innerHTML = SEVIYE.map((x, i) => `<button type="button" ${gecti(x) ? `onclick="belgeSec(${i})"` : 'disabled style="opacity:.5"'} class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">${gecti(x) ? '🏅' : '🔒'} ${x[0]} — ${gecti(x) ? `${state[x[1]]}/${x[2]} geçtin` : `sınavda ${x[3]}/${x[2]} gerekli`}</button>`).join('');
     el('belge-modal').style.display = 'flex';
   };
@@ -9866,7 +9874,7 @@ setTimeout(function(){
   window.belgeSec = i => { if (gecti(SEVIYE[i])) { secili = SEVIYE[i]; belgeCiz(); } };
   window.belgeCiz = () => {
     const ad = el('belge-ad').value.trim();
-    localStorage.setItem('word1000_cert_name', ad);
+    localStorage.setItem('word1000_cert_name' + window.W1000_EK, ad);
     if (!secili) return;
     const c = el('belge-tuval'), g = c.getContext('2d');
     g.fillStyle = '#fbfaf5'; g.fillRect(0, 0, 1200, 850);
@@ -9954,7 +9962,7 @@ setTimeout(function(){
     s1:['The woman is so happy that she invites you for coffee.','Kadın o kadar sevindi ki seni kahveye davet etti.',null,'Yeni bir arkadaş'],
     s2:['The officer thanks you. That evening the owner calls to say thank you too.','Akşam cüzdanın sahibi arayıp teşekkür etti.',null,'Dürüst vatandaş'] }}
   ];
-  const el = id => document.getElementById(id), KEY = 'word1000_story';
+  const el = id => document.getElementById(id), KEY = 'word1000_story' + window.W1000_EK;
   let h = null, n = 'a', hata = 0;
   const bulunan = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } };
   const sonlar = x => Object.values(x.d).filter(v => v[3]);
@@ -10178,6 +10186,80 @@ html:not(.yaprakli) #arka{display:none}
   const uygula = () => { kok.classList.toggle('yaprakli', acik); const k = document.getElementById('ayar-yaprak'); if (k) k.checked = acik; };
   window.yaprakAyar = v => { acik = !!v; try { localStorage.setItem(ANAHTAR, acik ? '1' : '0'); } catch (e) {} uygula(); };
   uygula();
+})();
+</script>
+<style>
+#profil-serit{display:flex;align-items:center;gap:.6rem;width:100%;margin-bottom:.75rem;padding:.5rem .9rem;border-radius:1rem;border:1px solid #94a3b855;background:rgba(255,255,255,.8);font-size:.85rem;font-weight:800;text-align:left}
+html.dark #profil-serit{background:rgba(15,23,42,.8)}
+#profil-serit i{margin-left:auto;font-style:normal;color:#059669;white-space:nowrap}
+html.dark #profil-serit i{color:#34d399}
+#profil-modal{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.7);display:none;align-items:center;justify-content:center;padding:16px}
+#profil-modal .pk{width:100%;max-width:420px;max-height:90vh;overflow-y:auto;border-radius:1.5rem;padding:1.25rem;background:#fff;color:#0f172a}
+html.dark #profil-modal .pk{background:#0f172a;color:#f1f5f9}
+#profil-modal button{border:1px solid #94a3b888;border-radius:.9rem;padding:.6rem .9rem;font-weight:800;font-size:.9rem}
+#profil-modal .ps{display:flex;gap:.5rem;margin:.5rem 0}
+#profil-modal .ps>button:first-child{flex:1;display:flex;align-items:center;gap:.6rem;text-align:left}
+#profil-modal .ps small{margin-left:auto;font-weight:600;opacity:.7}
+#profil-modal .secili{border:2px solid #059669!important}
+#profil-modal .ana{background:#059669;color:#fff;border-color:#059669}
+#profil-modal input{width:100%;box-sizing:border-box;margin:.5rem 0;padding:.7rem;border-radius:.8rem;border:1px solid #94a3b8;background:#fff;color:#0f172a;font-size:1rem}
+</style>
+<div id="profil-modal" role="dialog" aria-modal="true" aria-label="Profiller"><div class="pk"></div></div>
+<script>
+(function(){
+  const P = window.GTS_P, modal = document.getElementById('profil-modal'), kart = modal.firstElementChild, TABAN = 'word1000_tr_master_v3';
+  const SIMGE = ['🙂','😎','🦊','🐱','🐼','🦁','🌸','⚽','🚀','🎧'];
+  let form = null, sil = null, zorunlu = false;
+  const yaz = () => { try { localStorage.setItem('gts_profiller', JSON.stringify(P.liste)); return true; } catch (e) { showToast('Profil kaydedilemedi: tarayıcı kayda izin vermiyor.', 'warning'); return false; } };
+  const kelime = k => { if (k === window.W1000_KAYIT) return state.learnedIds.length; try { return (JSON.parse(localStorage.getItem(TABAN + k)).learnedIds || []).length; } catch (e) { return 0; } };
+  function ciz(){
+    if (form) {
+      kart.innerHTML = `<h2 class="text-lg font-black">${form.yeni ? 'Yeni profil' : 'Profilini düzenle'}</h2><label class="text-xs font-bold">Adın<input id="pr-ad" maxlength="20" autocomplete="off" value="${form.ad}"></label><p class="text-xs font-bold">Simgen</p><p style="display:flex;flex-wrap:wrap;gap:.4rem;margin:.4rem 0 1rem">${SIMGE.map((s, i) => `<button type="button" onclick="profilSimge(${i})" class="${s === form.s ? 'secili' : ''}" aria-label="Simge ${i + 1}" aria-pressed="${s === form.s}" style="font-size:1.3rem;padding:.35rem .5rem">${s}</button>`).join('')}</p><p style="display:flex;gap:.5rem"><button type="button" class="ana" style="flex:1" onclick="profilKaydet()">Kaydet</button><button type="button" onclick="profilVazgec()">Vazgeç</button></p>`;
+      const g = document.getElementById('pr-ad'); g.onkeydown = e => { if (e.key === 'Enter') profilKaydet(); };
+      return;
+    }
+    kart.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="text-lg font-black">${zorunlu ? 'Kim çalışıyor?' : 'Profiller'}</h2>${zorunlu ? '' : '<button type="button" onclick="profilKapat()" aria-label="Kapat">✕</button>'}</div>` +
+      P.liste.map((x, i) => sil === i
+        ? `<div style="margin:.5rem 0;padding:.75rem;border-radius:.9rem;border:1px solid #e11d48"><p class="text-sm font-bold">${x.ad} silinsin mi? ${kelime(x.k)} kelimelik ilerlemesi geri gelmez.</p><p style="display:flex;gap:.5rem;margin-top:.5rem"><button type="button" onclick="profilSil(${i},true)" style="background:#e11d48;color:#fff">Evet, sil</button><button type="button" onclick="profilSil(null)">Vazgeç</button></p></div>`
+        : `<div class="ps"><button type="button" onclick="profilSec(${i})" class="${x.k === window.W1000_KAYIT ? 'secili' : ''}"><span style="font-size:1.4rem">${x.s}</span>${x.ad}<small>${kelime(x.k)} kelime</small></button>${zorunlu ? '' : x.k === window.W1000_KAYIT ? '<button type="button" onclick="profilDuzenle()" aria-label="Düzenle">✏️</button>' : `<button type="button" onclick="profilSil(${i})" aria-label="${x.ad} profilini sil">🗑️</button>`}</div>`).join('') +
+      `<button type="button" class="ana" style="width:100%;margin-top:.5rem" onclick="profilYeni()">＋ Yeni profil</button><p class="text-xs" style="margin-top:.75rem;opacity:.75">Profiller yalnızca bu cihazda durur ve şifresizdir. Başka cihaza taşımak için “Yedeği indir” ve “Yedek yükle” düğmelerini kullan.</p>`;
+  }
+  const goster = () => { modal.style.display = 'flex'; ciz(); };
+  function serit(){
+    let b = document.getElementById('profil-serit');
+    if (!b) { b = document.createElement('button'); b.id = 'profil-serit'; b.type = 'button'; b.onclick = () => profilAc(); document.querySelector('main').prepend(b); }
+    b.textContent = P.ben ? `${P.ben.s} Merhaba, ${P.ben.ad}!` : '👤 Kendi profilini oluştur';
+    const i = document.createElement('i'); i.textContent = P.ben ? 'Değiştir' : 'Başla'; b.append(i);
+  }
+  window.profilAc = () => { sil = null; form = P.ben ? null : { ad: '', s: SIMGE[0], ilk: true }; goster(); };
+  window.profilKapat = () => { modal.style.display = 'none'; form = null; sil = null; };
+  window.profilSimge = i => { form.ad = P.temiz(document.getElementById('pr-ad').value); form.s = SIMGE[i]; ciz(); };
+  window.profilYeni = () => { sil = null; form = { ad: '', s: SIMGE[P.liste.length % SIMGE.length], yeni: true }; ciz(); };
+  window.profilDuzenle = () => { form = { ad: P.ben.ad, s: P.ben.s }; ciz(); };
+  window.profilVazgec = () => { const kapat = form.ilk; form = null; kapat ? profilKapat() : ciz(); };
+  const gec = k => { try { localStorage.setItem('gts_kayit', k); sessionStorage.setItem('gts_secildi', '1'); } catch (e) {} location.reload(); };
+  window.profilKaydet = () => {
+    const ad = P.temiz(document.getElementById('pr-ad').value); if (!ad) { showToast('Önce adını yaz.', 'warning'); return; }
+    if (P.liste.some(x => x.ad.toLocaleLowerCase('tr') === ad.toLocaleLowerCase('tr') && !(x === P.ben && !form.yeni))) { showToast('Bu adda bir profil var.', 'warning'); return; }
+    if (form.yeni) { const k = '_p' + Date.now().toString(36); P.liste.push({ k, ad, s: form.s }); if (yaz()) gec(k); else P.liste.pop(); return; }
+    if (P.ben) { P.ben.ad = ad; P.ben.s = form.s; } else { P.ben = { k: window.W1000_KAYIT, ad, s: form.s }; P.liste.push(P.ben); }
+    if (!yaz()) return;
+    window.W1000_NAME = ad; const ilk = form.ilk; form = null; serit(); if (ilk) { profilKapat(); showToast(`Merhaba, ${ad}! Profilin hazır.`, 'success'); } else ciz();
+  };
+  window.profilSec = i => { const x = P.liste[i]; if (x.k !== window.W1000_KAYIT) return gec(x.k); try { sessionStorage.setItem('gts_secildi', '1'); } catch (e) {} zorunlu = false; profilKapat(); };
+  window.profilSil = (i, evet) => {
+    if (!evet) { sil = i; return ciz(); }
+    const x = P.liste[i]; sil = null; if (!x || x.k === window.W1000_KAYIT) return ciz();
+    P.liste.splice(i, 1); if (yaz()) { ['word1000_tr_master_v3'].concat(/^_p/.test(x.k) ? ['word1000_story', 'word1000_cert_name'] : []).forEach(a => localStorage.removeItem(a + x.k)); }
+    ciz();
+  };
+  modal.onclick = e => { if (e.target === modal && !zorunlu && !form) profilKapat(); };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && modal.style.display === 'flex' && !zorunlu) profilKapat(); });
+  window.addEventListener('load', () => {
+    serit();
+    let secildi = true; try { secildi = !!sessionStorage.getItem('gts_secildi'); } catch (e) {}
+    if (P.liste.length > 1 && !secildi) { zorunlu = true; goster(); }
+  });
 })();
 </script>
 </body></html>
