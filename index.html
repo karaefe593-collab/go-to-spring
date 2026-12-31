@@ -9272,7 +9272,7 @@ html.dark .rv{background:rgba(15,23,42,.8)}
   function hdCiz(){
     const kutu=document.getElementById('module-review');
     if(!H.q.length){
-      kutu.innerHTML=`<div class="rv"><p class="text-4xl">${H.ilk===H.top?'🦋':'🌱'}</p><h2 class="font-black">İlk denemede ${H.ilk}/${H.top} doğru</h2><p style="margin:.75rem 0">Bir kelimeyi farklı günlerde üst üste doğru bildikçe defterden silinir.</p><button onclick="hdBitir()">Tekrar sayfasına dön</button></div>`;
+      kutu.innerHTML=`<div class="rv"><p class="text-4xl">${H.ilk===H.top?'🎉':'🌱'}</p><h2 class="font-black">İlk denemede ${H.ilk}/${H.top} doğru</h2><p style="margin:.75rem 0">Bir kelimeyi farklı günlerde üst üste doğru bildikçe defterden silinir.</p><button onclick="hdBitir()">Tekrar sayfasına dön</button></div>`;
       return;
     }
     const {w,s}=H.q[0], c=H.sec, renk=x=>c===null?'':x===w?'background:#059669;color:#fff;':x===s[c]?'background:#e11d48;color:#fff;':'opacity:.55;';
@@ -9759,7 +9759,7 @@ setTimeout(function(){
     <p class="text-xs font-extrabold">💾 İlerleme</p>
     <button type="button" onclick="ayarKapat();openBackupModal()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Yedek indir / yükle</button>
     <p class="text-xs font-extrabold">🍃 Görünüm</p>
-    <label class="flex items-center justify-between gap-2 text-xs">Arka planda yapraklar ve kelebekler<input type="checkbox" id="ayar-yaprak" onchange="yaprakAyar(this.checked)" style="width:20px;height:20px;accent-color:#059669"></label>
+    <label class="flex items-center justify-between gap-2 text-xs">Arka planda süzülen yapraklar<input type="checkbox" id="ayar-yaprak" onchange="yaprakAyar(this.checked)" style="width:20px;height:20px;accent-color:#059669"></label>
     <p class="text-xs font-extrabold">📲 Uygulamayı kur</p>
     <button type="button" onclick="kur()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Ana ekrana ekle</button>
     <p id="kur-not" class="text-xs text-slate-500" role="status"></p>
@@ -10096,12 +10096,6 @@ html body,html.dark body{background-color:transparent}
 #arka svg{display:block;width:100%;height:100%;animation:arkaSal ease-in-out infinite alternate}
 @keyframes arkaDus{0%{transform:translateY(0);opacity:0}8%{opacity:var(--o)}90%{opacity:var(--o)}100%{transform:translateY(calc(100vh + 120px));opacity:0}}
 @keyframes arkaSal{from{transform:translateX(-28px) rotate(-35deg)}to{transform:translateX(28px) rotate(50deg)}}
-#arka b{position:absolute;left:-50px;width:30px;height:30px;opacity:.75;animation:arkaUc linear infinite;will-change:transform}
-#arka b svg{animation:arkaDalga 3.4s ease-in-out infinite alternate}
-#arka b g{transform-box:view-box;transform-origin:12px 12px;animation:arkaKanat .32s ease-in-out infinite alternate}
-@keyframes arkaUc{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 100px))}}
-@keyframes arkaDalga{from{transform:translateY(-34px) rotate(14deg)}to{transform:translateY(34px) rotate(34deg)}}
-@keyframes arkaKanat{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
 html:not(.yaprakli) #arka{display:none}
 @media(prefers-reduced-motion:no-preference){html.yaprakli:not(.dark) main .bg-white:is(div,section):not(.fixed,.fixed *,.sticky,.absolute,.absolute *,[style*="position:fixed"],[style*="position:fixed"] *){background-color:rgba(255,255,255,.74)}html.yaprakli.dark main .dark\:bg-slate-900:is(div,section):not(.fixed,.fixed *,.sticky,.absolute,.absolute *,[style*="position:fixed"],[style*="position:fixed"] *){background-color:rgba(15,23,42,.74)}}
 @media(prefers-reduced-motion:reduce){#arka{display:none}}
@@ -10112,9 +10106,7 @@ html:not(.yaprakli) #arka{display:none}
   const ANAHTAR = 'gts_yaprak', kok = document.documentElement, kutu = document.getElementById('arka');
   // [sol %, boyut px, süre sn, gecikme sn, saydamlık, renk]
   const Y = [[4,26,24,-3,0.63,'#34d399'],[13,18,30,-19,0.55,'#a7f3d0'],[23,30,27,-11,0.57,'#6ee7b7'],[34,16,33,-26,0.59,'#f9a8d4'],[45,24,29,-6,0.53,'#34d399'],[56,20,25,-15,0.57,'#a7f3d0'],[66,28,31,-22,0.55,'#6ee7b7'],[76,17,26,-9,0.59,'#f9a8d4'],[86,25,32,-28,0.59,'#34d399'],[95,21,28,-17,0.61,'#6ee7b7']];
-  kutu.innerHTML = Y.map(([x,b,s,g,o,r]) => `<i style="left:${x}%;width:${b}px;height:${b}px;--o:${o};animation-duration:${s}s;animation-delay:${g}s"><svg viewBox="0 0 24 24" style="animation-duration:${s/6}s"><path d="M3 21C2 9 9 2 21 3c1 12-6 19-18 18z" fill="${r}"/><path d="M4 20L15 9" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/></svg></i>`).join('') +
-    // kelebekler: [üst %, süre sn, gecikme sn, renk]
-    [[18,38,-9,'#f9a8d4'],[46,47,-30,'#fbbf24'],[74,42,-20,'#a5b4fc']].map(([y,s,g,r]) => `<b style="top:${y}%;animation-duration:${s}s;animation-delay:${g}s"><svg viewBox="0 0 24 24"><g fill="${r}"><path d="M12 11C10 4 3 2 2 6c-1 4 4 7 10 6z"/><path d="M12 11c2-7 9-9 10-5 1 4-4 7-10 6z"/><path d="M12 12c-5 0-8 3-6 6 2 3 6 0 6-5z" opacity=".8"/><path d="M12 12c5 0 8 3 6 6-2 3-6 0-6-5z" opacity=".8"/></g><path d="M12 8v9M12 8l-2-3M12 8l2-3" stroke="#475569" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></b>`).join('');
+  kutu.innerHTML = Y.map(([x,b,s,g,o,r]) => `<i style="left:${x}%;width:${b}px;height:${b}px;--o:${o};animation-duration:${s}s;animation-delay:${g}s"><svg viewBox="0 0 24 24" style="animation-duration:${s/6}s"><path d="M3 21C2 9 9 2 21 3c1 12-6 19-18 18z" fill="${r}"/><path d="M4 20L15 9" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/></svg></i>`).join('');
   let acik = true; try { acik = localStorage.getItem(ANAHTAR) !== '0'; } catch (e) {}
   const uygula = () => { kok.classList.toggle('yaprakli', acik); const k = document.getElementById('ayar-yaprak'); if (k) k.checked = acik; };
   window.yaprakAyar = v => { acik = !!v; try { localStorage.setItem(ANAHTAR, acik ? '1' : '0'); } catch (e) {} uygula(); };
