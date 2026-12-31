@@ -10341,4 +10341,38 @@ html.dark #profil-modal .pk{background:#0f172a;color:#f1f5f9}
   });
 })();
 </script>
+<style>
+#module-ev{max-width:42rem;margin:0 auto 1rem}
+#module-ev .kutu{background:#fff;border:1px solid #94a3b844;border-radius:1.1rem;padding:1rem;margin-top:.8rem}
+html.dark #module-ev .kutu{background:#0f172a;color:#e2e8f0}
+#module-ev h3{font-size:.8rem;font-weight:800;opacity:.7;margin:0 0 .5rem}
+.ev-yol{display:grid;grid-template-columns:repeat(4,1fr);gap:.6rem;margin-top:.8rem}
+#module-ev .ev-yol button{padding:.8rem .2rem;margin:0;font-size:.78rem;font-weight:800;text-align:center}
+.ev-yol span{display:block;font-size:1.6rem;line-height:1.3}
+.ev-say{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:.75rem}
+.ev-say b{display:block;font-size:1.2rem;font-weight:900}
+@media(min-width:1024px){#module-ev,main #filiz,#today{max-width:56rem!important}.ev-iki{display:grid;grid-template-columns:3fr 2fr;gap:.8rem}.ev-say{align-content:center}}
+</style>
+<script>
+// Ana ekran: kısa yollar, günün kelimesi, ilerleme
+window.addEventListener('load',()=>{
+  const ev=document.getElementById('module-ev');
+  const YOL=[['📖','Kitaplar','readingBook'],['🎮','Oyun','wordGame'],['🎤','Konuşma','speak'],['🔁','Tekrar','review']];
+  function gunun(){
+    const d=new Date(), sv=state.startLevel||'A1', L=WORDS_1000.filter(w=>LEVEL_SETS[w.setIndex]&&LEVEL_SETS[w.setIndex].level===sv), A=L.length?L:WORDS_1000;
+    return A[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)*37%A.length];
+  }
+  window.evSes=()=>speakText(gunun().word);
+  function ciz(){
+    if(document.body.dataset.mod!=='ev') return;
+    const w=gunun();
+    ev.innerHTML='<div class="ev-yol">'+YOL.map(y=>`<button type="button" class="kutu" onclick="switchMainModule('${y[2]}');window.scrollTo(0,0)"><span aria-hidden="true">${y[0]}</span>${y[1]}</button>`).join('')+'</div>'+
+      `<div class="ev-iki"><div class="kutu"><h3>💡 Günün kelimesi</h3><p style="font-size:1.4rem;font-weight:900">${w.word} <small style="font-size:.8rem;font-weight:500;opacity:.65">(${w.pron})</small> <button type="button" onclick="evSes()" aria-label="Dinle" style="font-size:1.1rem;padding:.2rem .5rem">🔊</button></p><p style="font-weight:700">${w.meaning}</p><p style="font-size:.85rem;margin-top:.4rem">${w.exEn}<br><span style="opacity:.7">${w.exTr}</span></p></div>`+
+      `<div class="kutu ev-say"><div><b>${state.learnedIds.length}</b>kelime</div><div><b>${(state.completedChapters||[]).length}</b>kitap</div><div><b>${state.score||0}</b>puan</div></div></div>`;
+  }
+  const k=window.saveAppState; window.saveAppState=function(){ const r=k.apply(this,arguments); ciz(); return r; };
+  const g=window.switchMainModule; window.switchMainModule=function(){ const r=g.apply(this,arguments); ciz(); return r; };
+  ciz();
+});
+</script>
 </body></html>

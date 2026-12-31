@@ -88,3 +88,4 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - The menu went down to three buttons, with everything else under "All sections"
 - The welcome guide went from 15 pages to 4
 - Word cards and review are now real questions: you pick the meaning and the app checks the answer
+- The home screen also has four shortcuts, a word of the day and a small progress row
