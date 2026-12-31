@@ -8,13 +8,17 @@ An app for Turkish speakers to learn English, from A1 to C1.
 
 ## Quick demo
 
-<img src="screenshots/demo.gif" alt="Animated tour: home screen, learning new words, levelling up, a quiz, the reading library and the word list" width="320">
+<img src="screenshots/demo.gif" alt="Animated tour: home screen, level test, a word card, speaking dialogues, the reading library and a finished lesson" width="320">
 
 ## Screenshots
 
 | Word list | Reading library |
 |---|---|
 | ![Word list with Turkish meanings and audio buttons](screenshots/words.png) | ![Reading library with books from A1 to C1](screenshots/reading.png) |
+
+**Speaking practice, sorted by level**
+
+![Speaking practice with dialogues from A1 to C1](screenshots/speaking.png)
 
 **On a small screen**
 
@@ -23,10 +27,13 @@ An app for Turkish speakers to learn English, from A1 to C1.
 ## What's inside?
 
 - 8,377 words and 48 reading books
-- Flashcards, quizzes and exams
+- A guided daily lesson: finish one step to open the next
+- A level test to find your starting point, and exams from A1 to C1
+- Word cards and quizzes checked by the app
 - Sentence building, adjectives and adverbs
 - Daily plan and study tracker
-- Speaking practice, a word game and an interactive story
+- Speaking practice with 44 dialogues, a word game and an interactive story
+- Personal profiles, and works offline once installed
 - Progress backup and restore
 
 The app's interface is in Turkish. Progress is saved on the device you use. To move it to another device, use the **Yedeği indir** (download backup) and **Yedek yükle** (upload backup) buttons.
@@ -87,6 +94,10 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - The home screen shows a single step; finishing it unlocks the next: new words, review, listen and write, reading
 - The menu went down to three buttons, with everything else under "All sections"
 - The welcome guide went from 15 pages to 4
+
+### 11. Better practice (January 1, 2027)
 - Word cards and review are now real questions: you pick the meaning and the app checks the answer
 - The home screen also has four shortcuts, a word of the day and a small progress row
 - Speaking practice now has 44 dialogues sorted by level, from A1 to C1
+- Longer speaking rounds: 12 sentences or 15 words
+- An open window now tells you when a new version is ready
