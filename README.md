@@ -82,3 +82,8 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - Everyone sharing a device can have their own name, icon and progress
 - Profiles stay on the device; no sign-up, no password
 - Picks an English voice for reading aloud, and warns when the browser has none
+
+### 10. One step at a time (January 1, 2027)
+- The home screen shows a single step; finishing it unlocks the next: new words, review, listen and write, reading
+- The menu went down to three buttons, with everything else under "All sections"
+- The welcome guide went from 15 pages to 4

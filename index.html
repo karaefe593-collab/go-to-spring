@@ -2669,7 +2669,9 @@ body.pl-run #pl-desc,body.pl-run #pl-set{display:none}
         <!-- ================================================================= -->
         <!-- MODÜL 1: İLK 1000 KELİME                                          -->
         <!-- ================================================================= -->
-        <section id="module-words1000" class="module-view">
+        <section id="module-ev" class="module-view"></section>
+        <section id="module-tum" class="module-view hidden"></section>
+        <section id="module-words1000" class="module-view hidden">
             <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200/80 dark:border-slate-800 mb-4">
                 <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-extrabold uppercase text-slate-500">100'erlik Kelime Setleri (#1 – #1000)</span>
@@ -7757,6 +7759,7 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
             const ch = READING_BOOK_CHAPTERS[activeChapterIdx];
             if (!state.completedChapters) state.completedChapters = [];
             if (!state.completedChapters.includes(ch.id)) { state.completedChapters.push(ch.id); state.score += 50; saveAppState(); updateAllStatsUI(); renderBookChaptersList(); showToast('Kitap tamamlandı (+50 XP)', 'success'); }
+            if (window.adimBitti) adimBitti('readingBook');
         }
 
         // =====================================================================
@@ -8171,21 +8174,10 @@ If you had a free year, what would you do?|Boş bir yılın olsa ne yapardın?|\
 
   // ---------------- REHBER TURU ----------------
   const TOUR = [
-    { e:'👋', t:'Hoş geldin!', x:'Go to Spring ile İngilizcenin en sık kullanılan kelimelerini adım adım öğreneceksin. Bu kısa rehber her bölümün ne işe yaradığını gösterir. İstediğin an sağ üstteki “Rehber” düğmesinden tekrar açabilirsin.', m:'words1000' },
-    { e:'📖', t:'Kelimeler', x:'Kelimeler A1\'den C1\'e seviyelere ayrılmış. Okunuşunu, Türkçesini ve örnek cümleyi görürsün. Hoparlör düğmesiyle söylenişini dinle, öğrendiklerini işaretle, arama kutusuyla istediğin kelimeyi bul.', m:'words1000' },
-    { e:'🎯', t:'Hedef & Sınav', x:'Günde kaç kelime ezberleyeceğini seç. Uygulama kelimeleri gruplara böler; her grubun sonunda yazılı sınav olur. Sınavı geçersen sıradaki gruba açılırsın.', m:'sprintCamp' },
-    { e:'🔤', t:'İsim & Fiil', x:'Fiillerin çekimlerini ve isimlerin kurallarını örneklerle çalış. Sıfat ve zarflar için “Sıfat & Zarf” sekmesine bak.', m:'verbsNouns' },
-    { e:'🧩', t:'Cümle Kur', x:'Karışık kelimeleri doğru sıraya dizerek İngilizce cümle kur. Takılırsan ipucu al.', m:'sentenceStudio' },
-    { e:'📚', t:'Okuma Kitabı', x:'Seviyene göre uzun hikâyeler gerçek bir kitap gibi sayfa sayfa açılır. Sağa kaydırarak ya da ▶ ile sayfa çevir, cümleye dokunarak dinle, bilmediğin kelimeye dokunup anlamına bak. Türkçe çeviri ve okunuş sayfanın altında dipnot olarak görünür.', m:'readingBook' },
-    { e:'🃏', t:'Kart & Test', x:'Kartı çevirerek kelimeleri tekrar et, “öğrendim” de. 10 soruluk test ile kendini yokla.', m:'flashQuiz' },
-    { e:'🗓️', t:'Günlük Plan', x:'Her gün önce dünkü kelimelerden rastgele tekrar edersin, sonra yeni kelimeleri örnek cümleleri ve kullanımlarıyla öğrenirsin, en sonda da cümle kurarsın. Günlük kelime sayısını ayarlardan değiştirebilirsin.', m:'dailyPlan' },
-    { e:'🎤', t:'Konuşma', x:'Mikrofona İngilizce konuşarak pratik yap: cümle tekrar et, kelimeleri telaffuz et ya da kısa diyaloglarda B rolünü oyna. Uygulama söylediğini kontrol eder ve doğru kelimeleri yeşil, eksikleri kırmızı gösterir. Ses tanıma için Chrome ve internet gerekir.', m:'speak' },
-    { e:'🗺️', t:'Macera', x:'Günlük Planı bitirdikçe Mina\'nın hikâyesinin yeni parçaları açılır. Haritada ilerle, haftalık sıralamada yerini gör, profilinde avatar ve tema seç. XP kazandıkça seviye atlar, yeni avatarlar ve temalar açarsın.', m:'fun' },
-    { e:'🎮', t:'Kelime Oyunu', x:'Oyun gibi öğren: Türkçesi verilir, İngilizcesini yazarsın; ya da İngilizcesi verilir, Türkçesini yazarsın. Art arda doğru bilirsen kombo yapar, daha çok XP kazanırsın. Takılırsan ipucu al, yanlışlarını sonda tekrar et.', m:'wordGame' },
-    { e:'🎨', t:'Sıfat & Zarf', x:'Sıfat ve zarfın kurallarını, sıfattan zarf yapma tablosunu ve mini testi burada bulursun. “Cümle Kur” sekmesinde de sıfatlı ve zarflı cümle alıştırmaları var.', m:'adjAdv' },
-    { e:'📅', t:'Gün Takibi', x:'Her gün ne kadar çalıştığını, kaç kelime öğrendiğini ve seri günlerini takvimde görürsün. Günlük hedefini kendin belirleyebilirsin.', m:'dailyTracker' },
-    { e:'🤖', t:'Ceyk', x:'Konu seç, Ceyk İngilizce sorsun, sen yazarak ya da konuşarak cevap ver. Takılırsan İpucu düğmesine bas.', m:'ceykAI' },
-    { e:'🚀', t:'Hazırsın!', x:'Üstteki rozetlerde ilerlemeni, seri günlerini ve XP puanını görürsün. İlerlemen yalnızca bu cihaza kaydedilir; başka cihazda devam etmek için “Yedeği indir” ve “Yedek yükle” düğmelerini kullan. Başarılar!', m:'words1000' }
+    { e:'👋', t:'Hoş geldin!', x:'Go to Spring ile İngilizceyi her gün küçük adımlarla öğreneceksin.', m:'ev' },
+    { e:'👣', t:'Adım adım ilerle', x:'Ana ekranda her zaman tek bir adım görürsün. “Başla”ya bas, bitirince sıradaki adım kendiliğinden açılır: yeni kelimeler, tekrar, dinle ve yaz, okuma.', m:'ev' },
+    { e:'🧭', t:'Merak edersen', x:'Kitaplar, oyun, konuşma, gramer ve sınavların hepsi “Tüm bölümler”de. İstediğin zaman oradan serbest çalışabilirsin.', m:'tum' },
+    { e:'🚀', t:'Hazırsın!', x:'İlerlemen yalnızca bu cihaza kaydedilir. Başka cihaza taşımak için Ayarlar’daki “Yedek indir / yükle” düğmesini kullan. Başarılar!', m:'ev' }
   ];
   let tourIdx = 0;
   function tourRender(){
@@ -8198,7 +8190,7 @@ If you had a free year, what would you do?|Boş bir yılın olsa ne yapardın?|\
     if (typeof switchMainModule==='function') switchMainModule(s.m);
   }
   window.openTour = function(){ tourIdx=0; $('tour-modal').classList.remove('hidden'); $('tour-modal').classList.add('flex'); tourRender(); };
-  window.closeTour = function(){ $('tour-modal').classList.add('hidden'); $('tour-modal').classList.remove('flex'); state.tourDone = true; saveAppState(); switchMainModule('words1000'); window.scrollTo(0,0); };
+  window.closeTour = function(){ $('tour-modal').classList.add('hidden'); $('tour-modal').classList.remove('flex'); state.tourDone = true; saveAppState(); switchMainModule('ev'); window.scrollTo(0,0); };
   window.tourStep = function(d){ if (tourIdx+d >= TOUR.length) return closeTour(); tourIdx = Math.max(0, tourIdx+d); tourRender(); };
   document.addEventListener('DOMContentLoaded', () => { if (!state.tourDone) setTimeout(openTour, 300); });
 })();
@@ -9267,7 +9259,6 @@ If you had a free year, what would you do?|Boş bir yılın olsa ne yapardın?|\
 
 
 <style>
-body:not(.nav-all) :is([id^="nav-"],[id^="mob-nav-"]):not([id$="words1000"],[id$="dailyPlan"],[id$="review"],[id$="flashQuiz"],[id$="speak"],[id$="grammar"],[id$="drill"],[id$="a1"],[id$="a2"],[id$="b1"]):is(.main-nav-btn,.mob-nav-btn){display:none!important}
 .rv{max-width:36rem;margin:0 auto;padding:1.25rem;border-radius:1rem;border:1px solid #94a3b855;text-align:center;background:rgba(255,255,255,.8)}
 html.dark .rv{background:rgba(15,23,42,.8)}
 .rv button{margin:.35rem;padding:.6rem 1rem;border-radius:.75rem;border:1px solid #94a3b888;font-weight:800}
@@ -9335,7 +9326,7 @@ html.dark .rv{background:rgba(15,23,42,.8)}
   };
   window.hdBitir=()=>{H=null;shown=false;render();};
   window.rvShow=()=>{shown=true;render();};
-  window.rvAns=ok=>{srsMark(cur,ok);shown=false;render();};
+  window.rvAns=ok=>{srsMark(cur,ok);shown=false;render();window.adimBitti&&adimBitti('review');};
   const sec=document.createElement('section'); sec.id='module-review'; sec.className='module-view hidden';
   document.getElementById('module-flashQuiz').after(sec);
   [['nav-',''],['mob-nav-','flex-col ']].forEach(([p,col])=>{
@@ -9464,7 +9455,7 @@ html.dark .rv{background:rgba(15,23,42,.8)}
     }
     if(result) score++; render();
   };
-  window.drNext=()=>{i++;result=null;render();if(mode!=='write'&&i<list.length)drSay();};
+  window.drNext=()=>{i++;result=null;render();if(i===list.length&&window.adimBitti)adimBitti('drill');if(mode!=='write'&&i<list.length)drSay();};
   const sec=document.createElement('section'); sec.id='module-drill'; sec.className='module-view hidden';
   document.getElementById('module-grammar').after(sec);
   ['nav-','mob-nav-'].forEach(p=>{const ref=document.getElementById(p+'grammar'),b=document.createElement('button');b.id=p+'drill';b.className=ref.className;b.textContent='✍️ Yaz & Dinle';b.onclick=()=>switchMainModule('drill');ref.after(b);});
@@ -9716,9 +9707,22 @@ html.dark .rv{background:rgba(15,23,42,.8)}
 body.pl-run #today{display:none}
 #today{max-width:42rem;margin:0 auto 1rem;padding:1rem;border-radius:1.25rem;background:linear-gradient(135deg,#312e81,#4f46e5);color:#fff}
 #today h2{font-weight:900;font-size:1rem;margin:0 0 .6rem}
-#today ol{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:0 0 .7rem;padding:0;list-style:none}
-#today li button{width:100%;height:100%;padding:.45rem .2rem;border-radius:.7rem;background:#ffffff22;color:#fff;font-size:.72rem;font-weight:700}
-#today li.ok button{background:#059669}
+#today h2{display:flex;justify-content:space-between}#today h2 span{font-size:.8rem;opacity:.85}
+#today .simdi{font-size:1.5rem;font-weight:900;margin:.4rem 0 .2rem}#today .ne{font-size:.85rem;opacity:.9;margin:0 0 .9rem}
+#today ol{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem;margin:.8rem 0 0;padding:0;list-style:none}
+#today li :is(button,span){display:flex;align-items:center;justify-content:center;text-align:center;width:100%;height:100%;padding:.45rem .2rem;border-radius:.7rem;background:#ffffff1a;color:#ffffffb3;font-size:.72rem;font-weight:700}
+#today li.ok button{background:#059669;color:#fff}#today li.su span{background:#ffffff33;color:#fff}
+main #filiz{max-width:42rem;margin-left:auto;margin-right:auto}
+#filiz button,#hk-ac,#speed-bar,body:not([data-mod=tum]) #dash-section,body:not([data-mod=ev],[data-mod=tum]) #profil-serit{display:none!important}
+:is(.main-nav-btn,.mob-nav-btn):not([id$="nav-ev"],[id$="nav-words1000"],[id$="nav-tum"]){display:none!important}
+@media(max-width:767px){#mob-nav-bar{display:flex!important;justify-content:space-around}#mob-nav-bar button{flex:1;font-size:.85rem;font-weight:800;padding:.6rem .2rem!important}}
+#sira{position:fixed;left:12px;right:12px;bottom:84px;z-index:60;max-width:30rem;margin:auto;display:none;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem;border-radius:1rem;background:#065f46;color:#fff;font-size:.85rem;font-weight:800;box-shadow:0 8px 24px #0006}
+#sira button{background:#fff;color:#065f46;border-radius:.7rem;padding:.55rem .8rem;font-weight:900}
+@media(min-width:768px){#sira{bottom:20px}}
+#module-tum h3{font-weight:900;margin:1.1rem 0 .5rem}
+#module-tum .iz{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.5rem}
+#module-tum .iz button{padding:.8rem;border-radius:1rem;border:1px solid #94a3b855;background:rgba(255,255,255,.8);font-weight:800;font-size:.85rem;text-align:left}
+html.dark #module-tum .iz button{background:rgba(15,23,42,.8)}
 #today .go{width:100%;padding:.8rem;border-radius:.8rem;background:#fff;color:#312e81;font-weight:900}
 #today .more{display:flex;flex-wrap:wrap;gap:.9rem;justify-content:center;margin-top:.6rem;font-size:.75rem;text-decoration:underline}
 #today .more button,#today .more label{color:#fff;cursor:pointer}
@@ -9735,25 +9739,53 @@ body.pl-run #today{display:none}
   const today=()=>{ if(!state.today||state.today.d!==key()) state.today={d:key()}; return state.today; };
   const pad=n=>String(n).padStart(2,'0');
   const planDone=()=>{ const d=new Date(), k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); return !!(state.plan&&state.plan.days&&state.plan.days[k]&&state.plan.days[k].done); };
-  const due=()=>{ const d=new Date().toISOString().slice(0,10); return Object.values(state.srs||{}).filter(x=>String(x.due)<=d).length; };
+  const due=()=>{ const d=new Date().toLocaleDateString('sv'), s=state.srs||{}; // yeni öğrenilen kelimeler de bugün tekrar edilir
+    return Object.values(s).filter(x=>String(x.due)<=d).length+state.learnedIds.filter(id=>{const w=WORDS_1000[id-1]; return w&&!s[w.word.toLowerCase()];}).length; };
   const card=document.createElement('div'); card.id='today';
-  $('module-words1000').before(card);
+  $('module-ev').before(card);
+  // Günün dersi: adımlar sırayla açılır, biri bitmeden diğeri başlamaz
   function steps(){
     const t=today();
-    return [['📚 Yeni kelime','dailyPlan',planDone()],['🔁 Tekrar','review',!!t.review&&due()===0],['✍️ Test','drill',!!t.drill],['📖 Okuma','readingBook',!!t.readingBook]];
+    return [['📚','Yeni kelimeler','dailyPlan',planDone(),'Bugünün kelimelerini öğren, cümle kur.'],
+      ['🔁','Tekrar','review',!!t.review||(planDone()&&due()===0),'Öğrendiklerini kısaca hatırla (en çok 10 kelime).'],
+      ['✍️','Dinle ve yaz','drill',!!t.drill,'Kısa bir test yap. İstediğin türü seç.'],
+      ['📖','Okuma','readingBook',!!t.readingBook,'Kısa bir hikâye oku, sonunda “Kitabı Tamamladım”a bas.']];
   }
+  let acik='ev', biten=null;
+  const say=()=>steps().filter(x=>x[3]).length;
   function draw(mod){
-    card.style.display=['words1000','dailyPlan','review'].includes(mod)?'':'none';
-    const S=steps(), next=S.find(x=>!x[2]);
-    card.innerHTML=`<h2>Bugünün dersi${state.startLevel?' · '+state.startLevel:''}</h2><ol>`+S.map(x=>`<li class="${x[2]?'ok':''}"><button onclick="todayGo('${x[1]}')">${x[2]?'✓ ':''}${x[0]}</button></li>`).join('')+'</ol>'+
-      (next?`<button class="go" onclick="todayGo('${next[1]}')">▶ ${S.some(x=>x[2])?'Derse devam et':'Derse başla'}</button>`:'<button class="go" disabled>🎉 Bugünün dersi tamam</button>')+
-      '<div class="more"><button onclick="placeOpen()">🎯 Seviyemi bul</button><button onclick="exportProgressJSON()">💾 Yedeği indir</button><label>📂 Yedek yükle<input type="file" accept=".json,application/json" hidden onchange="importProgressJSON(event)"></label></div>';
+    if(mod) acik=mod;
+    card.style.display=acik==='ev'?'':'none';
+    const S=steps(), n=S.findIndex(x=>!x[3]), s=S[n];
+    card.innerHTML=`<h2>Bugünün dersi${state.startLevel?' · '+state.startLevel:''}<span>${n<0?'4/4':'Adım '+(n+1)+'/4'}</span></h2>`+
+      (s?`<p class="simdi">${s[0]} ${s[1]}</p><p class="ne">${s[4]}</p><button class="go" onclick="todayGo('${s[2]}')">▶ Başla</button>`
+        :'<p class="simdi">🎉 Bugünün dersi tamam!</p><p class="ne">Yarın yeni bir ders seni bekliyor. İstersen serbest çalışabilirsin.</p><button class="go" onclick="switchMainModule(\'tum\')">Serbest çalış</button>')+
+      '<ol>'+S.map((x,i)=>`<li class="${x[3]?'ok':i===n?'su':''}">${x[3]?`<button onclick="todayGo('${x[2]}')">✓ ${x[1]}</button>`:`<span${i===n?' aria-current="step"':''}>${i===n?'▶':'🔒'} ${x[1]}</span>`}</li>`).join('')+'</ol>'+
+      (say()||state.learnedIds.length>30?'':'<div class="more"><button onclick="placeOpen()">🎯 İngilizcem var, seviyemi bul</button></div>');
   }
+  // bir adım bitince sıradakini öner
+  const sira=document.createElement('div'); sira.id='sira'; sira.setAttribute('role','status'); document.body.appendChild(sira);
+  function kontrol(){
+    const k=say(), gun=key();
+    if(biten&&biten.gun===gun&&k>biten.k){
+      const s=steps().find(x=>!x[3]);
+      sira.innerHTML=s?`<span>✅ Adım tamam!</span><button onclick="todayGo('${s[2]}')">Sıradaki: ${s[1]} ▶</button>`:`<span>🎉 Bugünün dersi tamam!</span><button onclick="switchMainModule('ev')">Ana ekran ▶</button>`;
+      sira.style.display='flex';
+    }
+    biten={gun,k};
+  }
+  window.adimBitti=ad=>{ const t=today(); if(ad==='review'){ t.rv=(t.rv||0)+1; if(t.rv>=10||due()===0) t.review=1; } else t[ad]=1; saveAppState(); };
+  window.addEventListener('load',()=>{ const s=window.saveAppState; window.saveAppState=function(){ const r=s.apply(this,arguments); kontrol(); if(acik==='ev') draw(); return r; }; kontrol(); });
   const old=window.switchMainModule;
-  window.switchMainModule=function(mod){ old(mod); const t=today(); if(['review','drill','readingBook'].includes(mod) && ($('tour-modal')||{classList:{contains:()=>true}}).classList.contains('hidden')){ t[mod]=1; saveAppState(); } draw(mod); };
-  draw('words1000');
+  window.switchMainModule=function(mod){ old(mod); sira.style.display='none'; document.body.dataset.mod=mod; draw(mod); };
+  draw('ev'); document.body.dataset.mod='ev';
   // dersi gerçekten başlat ve açılan bölümü ekrana getir
   window.todayGo=function(mod){
+    if(mod==='readingBook'){ // seviyesindeki sıradaki bitmemiş kitabı aç
+      const c=state.completedChapters||[], B=READING_BOOK_CHAPTERS, sv=state.startLevel||'A1';
+      let i=B.findIndex(b=>b.levelCode===sv&&!c.includes(b.id)); if(i<0) i=B.findIndex(b=>!c.includes(b.id));
+      if(i>=0&&i!==activeChapterIdx) loadBookChapter(i);
+    }
     switchMainModule(mod);
     if(mod==='dailyPlan' && !planDone()){ const b=document.querySelector('#pl-body button'); if(b) b.click(); }
     setTimeout(()=>{ const el=$(mod==='dailyPlan'?'pl-body':'module-'+mod), h=document.querySelector('header'); if(el) window.scrollTo({top:Math.max(0,el.getBoundingClientRect().top+window.scrollY-(h?h.offsetHeight:0)-10),behavior:'smooth'}); },60);
@@ -9791,7 +9823,7 @@ body.pl-run #today{display:none}
     result=R[lv]; finish();
   });
   // kayıtlı ilerleme yüklendikten sonra kartı tazele, seçilen seviyenin ilk setini aç
-  window.addEventListener('load',()=>setTimeout(()=>{ draw('words1000'); if(state.startLevel){ const i=LEVEL_SETS.findIndex(g=>g.level===state.startLevel); if(i>=0){ selectHundredSet(i); const pk=$('set-pick'); if(pk) pk.value=String(i); } } },0));
+  window.addEventListener('load',()=>setTimeout(()=>{ draw('ev'); if(state.startLevel){ const i=LEVEL_SETS.findIndex(g=>g.level===state.startLevel); if(i>=0){ selectHundredSet(i); const pk=$('set-pick'); if(pk) pk.value=String(i); } } },0));
 
   // ikon kütüphanesi yüklenemezse (internet yoksa) simge yerine emoji
   window.addEventListener('load',()=>{
@@ -10115,7 +10147,7 @@ button:active{transform:scale(.95)}
   window.filizDurum = durum;
   window.addEventListener('load', () => {
     const t = document.getElementById('today'); if (!t) return;
-    const k = document.createElement('div'); k.id = 'filiz'; t.before(k);
+    const k = document.createElement('div'); k.id = 'filiz'; t.after(k);
     let onceki = durum().bugunTamam;
     function yaz(){
       const d = durum(), sonraki = ASAMA[d.s + 1];
@@ -10259,6 +10291,29 @@ html.dark #profil-modal .pk{background:#0f172a;color:#f1f5f9}
     serit();
     let secildi = true; try { secildi = !!sessionStorage.getItem('gts_secildi'); } catch (e) {}
     if (P.liste.length > 1 && !secildi) { zorunlu = true; goster(); }
+  });
+})();
+</script>
+<script>
+(function(){
+  // Sade menü: Bugün, Kelimeler, Tüm bölümler
+  const G=[['Öğren',[['🗓️ Günlük plan','dailyPlan'],['📚 Kelimeler','words1000'],['📘 Gramer','grammar'],['🔤 İsim ve fiil','verbsNouns'],['🎨 Sıfat ve zarf','adjAdv']]],
+    ['Alıştırma yap',[['🔁 Tekrar ve hatalarım','review'],['✍️ Dinle ve yaz','drill'],['🃏 Kart ve test','flashQuiz'],['🧩 Cümle kur','sentenceStudio'],['🎤 Konuşma','speak']]],
+    ['Oku ve eğlen',[['📖 Kitaplar','readingBook'],['🎭 Seçmeli hikâye','*hkAc'],['🎮 Kelime oyunu','wordGame'],['🗺️ Macera','fun'],['🤖 Ceyk ile sohbet','ceykAI']]],
+    ['Kendini ölç',[['🎓 Seviye sınavları','a1'],['🎯 Seviyemi bul','*placeOpen'],['🏁 Hedef kampı','sprintCamp'],['📅 Gün takibi','dailyTracker']]]];
+  document.getElementById('module-tum').innerHTML=G.map(([t,x])=>`<h3>${t}</h3><div class="iz">${x.map(([ad,m])=>`<button type="button" onclick="${m[0]==='*'?m.slice(1)+'()':`switchMainModule('${m}');window.scrollTo(0,0)`}">${ad}</button>`).join('')}</div>`).join('');
+  ['nav-','mob-nav-'].forEach(p=>{
+    const r=document.getElementById(p+'words1000'); if(!r) return;
+    [...r.parentElement.querySelectorAll('button:not([id])')].forEach(b=>{ if(b.textContent.includes('Daha fazla')) b.remove(); });
+    const yap=(id,ad)=>{ const b=document.createElement('button'); b.type='button'; b.id=p+id; b.className=r.className; b.textContent=ad; b.onclick=()=>{ switchMainModule(id); window.scrollTo(0,0); }; return b; };
+    r.before(yap('ev','🏠 Bugün')); r.after(yap('tum','☰ Tüm bölümler'));
+  });
+  window.addEventListener('load',()=>{
+    const once=window.switchMainModule;
+    window.switchMainModule=function(m){ const r=once.apply(this,arguments), a=document.body.dataset.mod;
+      if(!['ev','words1000','tum'].includes(a)) ['nav-','mob-nav-'].map(x=>x+(['dailyPlan','review','drill','readingBook'].includes(a)?'ev':'tum')).forEach(x=>{ const e=document.getElementById(x); if(e){ e.classList.remove('text-slate-500','text-slate-600','dark:text-slate-400'); e.classList.add('text-brand-600','dark:text-indigo-400'); } });
+      return r; };
+    const tur=document.getElementById('tour-modal'); if(!tur||tur.classList.contains('hidden')) switchMainModule('ev');
   });
 })();
 </script>
