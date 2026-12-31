@@ -1,0 +1,72 @@
+# 🌱 Go to Spring
+
+An app for Turkish speakers to learn English, from A1 to C1.
+
+**▶ Open the app:** https://karaefe593-collab.github.io/go-to-spring/
+
+![Go to Spring home screen with the daily lesson](screenshots/home.png)
+
+## Quick demo
+
+<img src="screenshots/demo.gif" alt="Animated tour: home screen, learning new words, levelling up, a quiz, the reading library and the word list" width="320">
+
+## Screenshots
+
+| Word list | Reading library |
+|---|---|
+| ![Word list with Turkish meanings and audio buttons](screenshots/words.png) | ![Reading library with books from A1 to C1](screenshots/reading.png) |
+
+**On a small screen**
+
+<img src="screenshots/mobile.png" alt="Go to Spring on a small screen" width="300">
+
+## What's inside?
+
+- 8,377 words and 48 reading books
+- Flashcards, quizzes and exams
+- Sentence building, adjectives and adverbs
+- Daily plan and study tracker
+- Speaking practice, a word game and an interactive story
+- Progress backup and restore
+
+The app's interface is in Turkish. Progress is saved on the device you use. To move it to another device, use the **Yedeği indir** (download backup) and **Yedek yükle** (upload backup) buttons.
+
+## How we built it, step by step
+
+### 1. First version: Word1000 TR (December 9, 2026)
+- The first 1,000 English words
+- Goal and exam camp, nouns and verbs, sentence building
+- 60 audio books, flashcards and a quiz
+- Conversation practice with Ceyk AI
+
+### 2. New sections (December 14, 2026)
+- Daily study tracker
+- Adjectives and adverbs section, word game
+- Login screen and guided tour
+- 32 story books in place of the 60 books
+
+### 3. Planning and speaking (December 26, 2026)
+- Daily plan
+- Speaking section
+- Fun section
+
+### 4. Growing (December 30, 2026)
+- Expanded app content
+- A Go to Spring package that can be added to a phone's home screen
+
+### 5. Go to Spring (December 31, 2026)
+- New name: "Go to Spring: English from A1 to C1"
+- 5,741 words and 48 books
+- Level finder, interactive story and a growing sprout
+- Backup download and upload
+- Opening animation
+- Login screen removed, so the app opens right away
+
+### 6. Going online (December 31, 2026)
+- Uploaded the app to GitHub
+- Published it at its own web address with GitHub Pages
+
+### 7. Bigger word list (December 31, 2026)
+- Grew from 5,741 to 8,377 words, with new words at every level from A1 to C1
+- Corrected some pronunciations, meanings and example sentences
+- Made backup upload safer
