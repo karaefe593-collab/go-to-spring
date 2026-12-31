@@ -74,5 +74,6 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 ### 8. Installable app (December 31, 2026)
 - Can be installed on a phone or computer, and opens without internet after the first visit
 - Mistake practice: the words you get wrong are asked again as a quiz
+- Sentence dictation: listen to a sentence, write it, and see which words you missed
 - Drifting leaves in the background, which can be turned off in the settings
 - Libraries bundled into the app and unused old code removed

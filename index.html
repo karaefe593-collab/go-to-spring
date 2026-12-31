@@ -9362,36 +9362,74 @@ html.dark .rv{background:rgba(15,23,42,.8)}
 </script>
 <script>
 (function(){
-  let mode,list,i,score,result;
-  const box=()=>document.getElementById('module-drill'), shuffle=a=>a.sort(()=>Math.random()-.5);
-  const norm=t=>t.trim().toLowerCase();
+  let mode,list,i,score,result,fark=null;
+  const box=()=>document.getElementById('module-drill'), shuffle=a=>a.sort(()=>Math.random()-.5), sesVar='speechSynthesis' in window;
+  const norm=t=>t.trim().toLowerCase().replace(/[’‘`]/g,"'");
+  const gorulen=()=>{const s=new Set(Object.keys(state.srs||{})); state.learnedIds.forEach(id=>{const w=WORDS_1000[id-1]; if(w) s.add(w.word.toLowerCase());}); return s;};
   function pool(){
-    const seen=new Set(Object.keys(state.srs||{})); state.learnedIds.forEach(id=>{const w=WORDS_1000[id-1]; if(w) seen.add(w.word.toLowerCase());});
-    const known=shuffle(WORDS_1000.filter(w=>seen.has(w.word.toLowerCase())));
+    const seen=gorulen(), known=shuffle(WORDS_1000.filter(w=>seen.has(w.word.toLowerCase())));
     const rest=shuffle(WORDS_1000.slice(0,100).filter(w=>!seen.has(w.word.toLowerCase())));
     return shuffle(known.concat(rest).slice(0,10));
   }
-  window.drSay=()=>{const u=new SpeechSynthesisUtterance(list[i].word);u.lang='en-US';u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);};
+  // Cümle dinleme: noktalama, büyük harf ve kısaltma (I'm / I am) farkı yanlış sayılmaz
+  const parca=t=>t.toLowerCase().replace(/[’‘`]/g,"'").replace(/\bcannot\b|\bcan'?t\b/g,'can not').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are').replace(/'ll\b/g,' will').replace(/'ve\b/g,' have').replace(/\b(it|he|she|that|there|what|where|who|how|here)'s\b/g,'$1 is').replace(/'/g,'').replace(/\b(do|does|did|is|are|was|were|has|have|had|would|could|should)nt\b/g,'$1 not').replace(/\bim\b/g,'i am').replace(/[^a-z0-9]+/g,' ').trim().split(/\s+/).filter(Boolean);
+  const uygun=w=>{const n=w.exEn.split(/\s+/).length; return n>=3&&n<=8&&!/[\/()\d]/.test(w.exEn);};
+  function cumlePool(){
+    const seen=gorulen(), bildi=w=>seen.has(w.word.toLowerCase()), kul=new Set(), out=[];
+    const aday=shuffle(WORDS_1000.filter(w=>bildi(w)&&uygun(w))).concat(shuffle(WORDS_1000.slice(0,200).filter(w=>!bildi(w)&&uygun(w))));
+    for(const w of aday){ if(out.length===8) break; if(!kul.has(w.exEn)){kul.add(w.exEn);out.push(w);} }
+    return shuffle(out);
+  }
+  function karsilastir(dogru,yazilan){ // sırası da tutan kelimeleri bulur
+    const a=parca(dogru), b=parca(yazilan), t=Array.from({length:a.length+1},()=>new Array(b.length+1).fill(0));
+    for(let x=a.length-1;x>=0;x--) for(let y=b.length-1;y>=0;y--) t[x][y]=a[x]===b[y]?t[x+1][y+1]+1:Math.max(t[x+1][y],t[x][y+1]);
+    const tuttu=a.map(()=>false); let x=0,y=0;
+    while(x<a.length&&y<b.length){ if(a[x]===b[y]){tuttu[x]=true;x++;y++;} else if(t[x+1][y]>=t[x][y+1]) x++; else y++; }
+    return {a,tuttu,tam:a.length===b.length&&tuttu.every(Boolean)};
+  }
+  window.drSay=yavas=>{
+    if(!sesVar||!list||!list[i]) return;
+    const u=new SpeechSynthesisUtterance(mode==='sent'?list[i].exEn:list[i].word); u.lang='en-US';
+    u.rate=yavas?.55:mode==='sent'?Math.min(.9,parseFloat(document.getElementById('speech-rate').value)||.9):.8;
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  };
   function render(){
     let h='<div class="rv"><h2 class="font-black">Yazma ve dinleme testi</h2>';
-    if(!mode) h+='<p>Öğrendiğin kelimelerden 10 soru. Yanlışlar hata defterine düşer.</p><button onclick="drStart(\'write\')">✍️ Türkçeden İngilizce yaz</button><button onclick="drStart(\'hear\')">🎧 Dinle ve yaz</button>';
+    if(!mode) h+='<p>Öğrendiğin kelimelerden sorular. Yanlışlar hata defterine düşer.</p>'+(sesVar?'<button onclick="drStart(\'sent\')">🎧 Cümle dinle ve yaz</button><button onclick="drStart(\'hear\')">🎧 Kelime dinle ve yaz</button>':'<p>Bu tarayıcı sesli okumayı desteklemiyor, dinleme testleri açılamıyor.</p>')+'<button onclick="drStart(\'write\')">✍️ Türkçeden İngilizce yaz</button>';
     else if(i<list.length){
       const w=list[i];
-      h+=`<p>${i+1}/${list.length}</p>`+(mode==='write'?`<p class="text-2xl font-black" style="margin:1rem">${w.meaning}</p><p>İlk harf: ${w.word[0]}</p>`:'<button onclick="drSay()">🔊 Tekrar dinle</button>')+
-      (result===null?'<p><input id="dr-in" autocomplete="off" autocapitalize="off" spellcheck="false" style="color:#0f172a;background:#fff;border:1px solid #94a3b8;border-radius:.5rem;padding:.5rem" onkeydown="if(event.key===\'Enter\')drCheck()"></p><button onclick="drCheck()">Kontrol et</button>'
-       :`<p style="margin:1rem">${result?'✅ Doğru':'❌ Doğrusu'}: <b>${w.word}</b> (${w.meaning})<br>${w.exEn}</p><button onclick="drNext()">Devam</button>`);
+      h+=`<p>${i+1}/${list.length}</p>`+(mode==='write'?`<p class="text-2xl font-black" style="margin:1rem">${w.meaning}</p><p>İlk harf: ${w.word[0]}</p>`:(mode==='sent'?'<p class="text-sm">Duyduğun cümleyi yaz. Büyük harf ve noktalama önemli değil.</p>':'')+'<button onclick="drSay()">🔊 Tekrar dinle</button><button onclick="drSay(true)">🐢 Yavaş dinle</button>');
+      if(result===null) h+='<p style="margin:.75rem 0"><input id="dr-in" aria-label="Cevabın" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:100%;box-sizing:border-box;color:#0f172a;background:#fff;border:1px solid #94a3b8;border-radius:.5rem;padding:.6rem" onkeydown="if(event.key===\'Enter\')drCheck()"></p><button onclick="drCheck()">Kontrol et</button><button onclick="drCheck(true)">Bilemedim</button>';
+      else if(mode==='sent'){
+        const kacan=fark.a.filter((_,n)=>!fark.tuttu[n]);
+        h+=`<p role="status" style="margin:1rem 0">${result?'✅ Doğru!':'❌ Doğrusu:'}<br><b class="text-lg">${w.exEn}</b><br>${w.exTr}</p>`+(result?'':`<p class="text-sm" style="margin-bottom:.75rem">${kacan.length?'Kaçırdığın kelimeler: <b style="color:#e11d48">'+kacan.join(', ')+'</b>':'Fazladan kelime yazdın.'}</p>`)+'<button onclick="drNext()">Devam</button>';
+      } else h+=`<p role="status" style="margin:1rem">${result?'✅ Doğru':'❌ Doğrusu'}: <b>${w.word}</b> (${w.meaning})<br>${w.exEn}</p><button onclick="drNext()">Devam</button>`;
+      h+='<p><button onclick="drBack()">← Çık</button></p>';
     } else h+=`<p class="text-2xl font-black" style="margin:1rem">${score}/${list.length}</p><button onclick="drBack()">Yeni test</button>`;
     box().innerHTML=h+'</div>';
     document.getElementById('dr-in')?.focus();
   }
-  window.drStart=m=>{mode=m;list=pool();i=0;score=0;result=null;render();if(m==='hear')drSay();};
-  window.drBack=()=>{mode=null;render();};
-  window.drCheck=()=>{
-    const v=norm(document.getElementById('dr-in').value); if(!v) return;
-    const w=list[i]; result=v===norm(w.word)||(mode==='write'&&WORDS_1000.some(x=>x.meaning===w.meaning&&norm(x.word)===v));
-    if(result) score++; srsMark(w.word,result); render();
+  window.drStart=m=>{mode=m;list=m==='sent'?cumlePool():pool();i=0;score=0;result=null;render();if(m!=='write')drSay();};
+  window.drBack=()=>{if(sesVar)speechSynthesis.cancel();mode=null;render();};
+  window.drCheck=pas=>{
+    if(result!==null) return;
+    const v=pas?'':norm(document.getElementById('dr-in').value); if(!v&&!pas) return;
+    const w=list[i], k=norm(w.word);
+    if(mode==='sent'){
+      fark=karsilastir(w.exEn,v);
+      const yalin=t=>t.toLowerCase().replace(/['’‘`]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
+      if(yalin(w.exEn)===yalin(v)){fark.tam=true;fark.tuttu.fill(true);} // yalnızca kesme işareti unutulmuş
+      result=fark.tam;
+      // hata defterine yalnızca cümlenin asıl kelimesi kaçırıldıysa düşer
+      const n=fark.a.findIndex(x=>x===k), m=n>=0?n:fark.a.findIndex(x=>k.length>3&&x.startsWith(k.slice(0,-1)));
+      if(m>=0) srsMark(w.word,fark.tuttu[m]);
+    } else {
+      result=v===k||(!pas&&mode==='write'&&WORDS_1000.some(x=>x.meaning===w.meaning&&norm(x.word)===v));
+      srsMark(w.word,result);
+    }
+    if(result) score++; render();
   };
-  window.drNext=()=>{i++;result=null;render();if(mode==='hear'&&i<list.length)drSay();};
+  window.drNext=()=>{i++;result=null;render();if(mode!=='write'&&i<list.length)drSay();};
   const sec=document.createElement('section'); sec.id='module-drill'; sec.className='module-view hidden';
   document.getElementById('module-grammar').after(sec);
   ['nav-','mob-nav-'].forEach(p=>{const ref=document.getElementById(p+'grammar'),b=document.createElement('button');b.id=p+'drill';b.className=ref.className;b.textContent='✍️ Yaz & Dinle';b.onclick=()=>switchMainModule('drill');ref.after(b);});
