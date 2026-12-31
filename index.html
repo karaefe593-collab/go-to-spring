@@ -9231,7 +9231,8 @@ If you had a free year, what would you do?|Boş bir yılın olsa ne yapardın?|\
 
 <style>
 body:not(.nav-all) :is([id^="nav-"],[id^="mob-nav-"]):not([id$="words1000"],[id$="dailyPlan"],[id$="review"],[id$="flashQuiz"],[id$="speak"],[id$="grammar"],[id$="drill"],[id$="a1"],[id$="a2"],[id$="b1"]):is(.main-nav-btn,.mob-nav-btn){display:none!important}
-.rv{max-width:36rem;margin:0 auto;padding:1.25rem;border-radius:1rem;border:1px solid #94a3b855;text-align:center}
+.rv{max-width:36rem;margin:0 auto;padding:1.25rem;border-radius:1rem;border:1px solid #94a3b855;text-align:center;background:rgba(255,255,255,.8)}
+html.dark .rv{background:rgba(15,23,42,.8)}
 .rv button{margin:.35rem;padding:.6rem 1rem;border-radius:.75rem;border:1px solid #94a3b888;font-weight:800}
 .rv li{display:flex;justify-content:space-between;gap:1rem;padding:.4rem 0;border-bottom:1px solid #94a3b833;text-align:left;font-size:.85rem}
 </style>
@@ -9258,8 +9259,44 @@ body:not(.nav-all) :is([id^="nav-"],[id^="mob-nav-"]):not([id$="words1000"],[id$
           :`<button onclick="rvShow()">Anlamını göster</button>`)
         :'<p>Bugünlük tekrar yok. Yeni kelime öğrendikçe burası dolar.</p>')+
       `</div><div class="rv" style="margin-top:1rem"><h2 class="font-black">Hata defteri (${bad.length})</h2>`+
-      (bad.length?`<ul>${bad.map(k=>`<li><b>${find(k).word}</b><span>${find(k).meaning}</span><span>${all()[k].wrong} hata</span></li>`).join('')}</ul>`:'<p>Henüz hata yok.</p>')+'</div>';
+      (bad.length?`<ul>${bad.map(k=>`<li><b>${find(k).word}</b><span>${find(k).meaning}</span><span>${all()[k].wrong} hata</span></li>`).join('')}</ul><button onclick="hdBasla()" style="margin-top:1rem;background:#059669;color:#fff;border-color:#059669">💪 Hatalarımı çalış</button>`:'<p>Henüz hata yok.</p>')+'</div>';
   }
+  // Hata defteri alıştırması: en çok yanlış yapılan 10 kelime, yanlış bilinen bir kez daha sorulur
+  let H=null;
+  const kar=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  const soru=w=>{
+    const ad=new Set([w.meaning]), s=[w];
+    for(const x of kar(WORDS_1000.filter(x=>x.type===w.type)).concat(kar(WORDS_1000.slice()))){ if(s.length===4) break; if(!ad.has(x.meaning)){ad.add(x.meaning);s.push(x);} }
+    return kar(s);
+  };
+  function hdCiz(){
+    const kutu=document.getElementById('module-review');
+    if(!H.q.length){
+      kutu.innerHTML=`<div class="rv"><p class="text-4xl">${H.ilk===H.top?'🦋':'🌱'}</p><h2 class="font-black">İlk denemede ${H.ilk}/${H.top} doğru</h2><p style="margin:.75rem 0">Bir kelimeyi farklı günlerde üst üste doğru bildikçe defterden silinir.</p><button onclick="hdBitir()">Tekrar sayfasına dön</button></div>`;
+      return;
+    }
+    const {w,s}=H.q[0], c=H.sec, renk=x=>c===null?'':x===w?'background:#059669;color:#fff;':x===s[c]?'background:#e11d48;color:#fff;':'opacity:.55;';
+    kutu.innerHTML=`<div class="rv"><p class="text-xs font-bold">Hatalarım · kalan ${H.q.length}</p><p class="text-3xl font-black" style="margin:1rem">${w.word} <button onclick="hdSes()" aria-label="Dinle" style="margin:0;padding:.3rem .6rem;font-size:1rem">🔊</button></p>`+
+      s.map((x,n)=>`<button ${c===null?'':'disabled'} onclick="hdSec(${n})" style="display:block;width:100%;margin:.5rem 0;${renk(x)}">${x.meaning}</button>`).join('')+
+      (c===null?'':`<p role="status" style="margin:.75rem 0">${s[c]===w?'✅ Doğru!':'❌ Doğrusu: <b>'+w.meaning+'</b>'}<br>${w.exEn}<br>${w.exTr}</p><button onclick="hdDevam()">Devam ▶</button>`)+
+      `<p><button onclick="hdBitir()">← Çık</button></p></div>`;
+  }
+  window.hdBasla=()=>{
+    const k=Object.keys(all()).filter(k=>all()[k].wrong&&all()[k].box<3&&find(k)).sort((a,b)=>all()[b].wrong-all()[a].wrong).slice(0,10);
+    if(!k.length) return;
+    H={q:kar(k.map(find)).map(w=>({w,s:soru(w),t:0})),top:k.length,ilk:0,sec:null}; hdCiz();
+  };
+  window.hdSes=()=>speakText(H.q[0].w.word);
+  window.hdSec=n=>{
+    if(!H||H.sec!==null) return; const x=H.q[0], ok=x.s[n]===x.w; H.sec=n;
+    if(!x.t){ srsMark(x.w.word,ok); if(ok) H.ilk++; }
+    if(window.FX) ok?FX.ok():FX.bad(); hdCiz();
+  };
+  window.hdDevam=()=>{
+    const x=H.q.shift(); if(x.s[H.sec]!==x.w&&!x.t) H.q.push({w:x.w,s:soru(x.w),t:1});
+    H.sec=null; hdCiz();
+  };
+  window.hdBitir=()=>{H=null;shown=false;render();};
   window.rvShow=()=>{shown=true;render();};
   window.rvAns=ok=>{srsMark(cur,ok);shown=false;render();};
   const sec=document.createElement('section'); sec.id='module-review'; sec.className='module-view hidden';
@@ -9722,7 +9759,7 @@ setTimeout(function(){
     <p class="text-xs font-extrabold">💾 İlerleme</p>
     <button type="button" onclick="ayarKapat();openBackupModal()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Yedek indir / yükle</button>
     <p class="text-xs font-extrabold">🍃 Görünüm</p>
-    <label class="flex items-center justify-between gap-2 text-xs">Arka planda süzülen yapraklar<input type="checkbox" id="ayar-yaprak" onchange="yaprakAyar(this.checked)" style="width:20px;height:20px;accent-color:#059669"></label>
+    <label class="flex items-center justify-between gap-2 text-xs">Arka planda yapraklar ve kelebekler<input type="checkbox" id="ayar-yaprak" onchange="yaprakAyar(this.checked)" style="width:20px;height:20px;accent-color:#059669"></label>
     <p class="text-xs font-extrabold">📲 Uygulamayı kur</p>
     <button type="button" onclick="kur()" class="w-full px-4 py-2.5 rounded-2xl border border-slate-200 dark:border-slate-700 text-xs sm:text-sm font-extrabold">Ana ekrana ekle</button>
     <p id="kur-not" class="text-xs text-slate-500" role="status"></p>
@@ -10059,6 +10096,12 @@ html body,html.dark body{background-color:transparent}
 #arka svg{display:block;width:100%;height:100%;animation:arkaSal ease-in-out infinite alternate}
 @keyframes arkaDus{0%{transform:translateY(0);opacity:0}8%{opacity:var(--o)}90%{opacity:var(--o)}100%{transform:translateY(calc(100vh + 120px));opacity:0}}
 @keyframes arkaSal{from{transform:translateX(-28px) rotate(-35deg)}to{transform:translateX(28px) rotate(50deg)}}
+#arka b{position:absolute;left:-50px;width:30px;height:30px;opacity:.75;animation:arkaUc linear infinite;will-change:transform}
+#arka b svg{animation:arkaDalga 3.4s ease-in-out infinite alternate}
+#arka b g{transform-box:view-box;transform-origin:12px 12px;animation:arkaKanat .32s ease-in-out infinite alternate}
+@keyframes arkaUc{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 100px))}}
+@keyframes arkaDalga{from{transform:translateY(-34px) rotate(14deg)}to{transform:translateY(34px) rotate(34deg)}}
+@keyframes arkaKanat{from{transform:scaleX(1)}to{transform:scaleX(.35)}}
 html:not(.yaprakli) #arka{display:none}
 @media(prefers-reduced-motion:no-preference){html.yaprakli:not(.dark) main .bg-white:is(div,section):not(.fixed,.fixed *,.sticky,.absolute,.absolute *,[style*="position:fixed"],[style*="position:fixed"] *){background-color:rgba(255,255,255,.74)}html.yaprakli.dark main .dark\:bg-slate-900:is(div,section):not(.fixed,.fixed *,.sticky,.absolute,.absolute *,[style*="position:fixed"],[style*="position:fixed"] *){background-color:rgba(15,23,42,.74)}}
 @media(prefers-reduced-motion:reduce){#arka{display:none}}
@@ -10069,7 +10112,9 @@ html:not(.yaprakli) #arka{display:none}
   const ANAHTAR = 'gts_yaprak', kok = document.documentElement, kutu = document.getElementById('arka');
   // [sol %, boyut px, süre sn, gecikme sn, saydamlık, renk]
   const Y = [[4,26,24,-3,0.63,'#34d399'],[13,18,30,-19,0.55,'#a7f3d0'],[23,30,27,-11,0.57,'#6ee7b7'],[34,16,33,-26,0.59,'#f9a8d4'],[45,24,29,-6,0.53,'#34d399'],[56,20,25,-15,0.57,'#a7f3d0'],[66,28,31,-22,0.55,'#6ee7b7'],[76,17,26,-9,0.59,'#f9a8d4'],[86,25,32,-28,0.59,'#34d399'],[95,21,28,-17,0.61,'#6ee7b7']];
-  kutu.innerHTML = Y.map(([x,b,s,g,o,r]) => `<i style="left:${x}%;width:${b}px;height:${b}px;--o:${o};animation-duration:${s}s;animation-delay:${g}s"><svg viewBox="0 0 24 24" style="animation-duration:${s/6}s"><path d="M3 21C2 9 9 2 21 3c1 12-6 19-18 18z" fill="${r}"/><path d="M4 20L15 9" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/></svg></i>`).join('');
+  kutu.innerHTML = Y.map(([x,b,s,g,o,r]) => `<i style="left:${x}%;width:${b}px;height:${b}px;--o:${o};animation-duration:${s}s;animation-delay:${g}s"><svg viewBox="0 0 24 24" style="animation-duration:${s/6}s"><path d="M3 21C2 9 9 2 21 3c1 12-6 19-18 18z" fill="${r}"/><path d="M4 20L15 9" stroke="#fff" stroke-opacity=".6" stroke-width="1.2" stroke-linecap="round"/></svg></i>`).join('') +
+    // kelebekler: [üst %, süre sn, gecikme sn, renk]
+    [[18,38,-9,'#f9a8d4'],[46,47,-30,'#fbbf24'],[74,42,-20,'#a5b4fc']].map(([y,s,g,r]) => `<b style="top:${y}%;animation-duration:${s}s;animation-delay:${g}s"><svg viewBox="0 0 24 24"><g fill="${r}"><path d="M12 11C10 4 3 2 2 6c-1 4 4 7 10 6z"/><path d="M12 11c2-7 9-9 10-5 1 4-4 7-10 6z"/><path d="M12 12c-5 0-8 3-6 6 2 3 6 0 6-5z" opacity=".8"/><path d="M12 12c5 0 8 3 6 6-2 3-6 0-6-5z" opacity=".8"/></g><path d="M12 8v9M12 8l-2-3M12 8l2-3" stroke="#475569" stroke-width="1.2" stroke-linecap="round" fill="none"/></svg></b>`).join('');
   let acik = true; try { acik = localStorage.getItem(ANAHTAR) !== '0'; } catch (e) {}
   const uygula = () => { kok.classList.toggle('yaprakli', acik); const k = document.getElementById('ayar-yaprak'); if (k) k.checked = acik; };
   window.yaprakAyar = v => { acik = !!v; try { localStorage.setItem(ANAHTAR, acik ? '1' : '0'); } catch (e) {} uygula(); };

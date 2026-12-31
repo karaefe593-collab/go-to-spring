@@ -70,3 +70,9 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - Grew from 5,741 to 8,377 words, with new words at every level from A1 to C1
 - Corrected some pronunciations, meanings and example sentences
 - Made backup upload safer
+
+### 8. Installable app (December 31, 2026)
+- Can be installed on a phone or computer, and opens without internet after the first visit
+- Mistake practice: the words you get wrong are asked again as a quiz
+- Drifting leaves and butterflies in the background, which can be turned off in the settings
+- Libraries bundled into the app and unused old code removed
