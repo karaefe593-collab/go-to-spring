@@ -10375,4 +10375,23 @@ window.addEventListener('load',()=>{
   ciz();
 });
 </script>
+<script>
+// Açık kalan pencere yeni sürümü fark etsin: sunucudaki dosya bu sayfadan yeniyse yenileme öner
+(function(){
+  let son=0;
+  window.surumBak=async()=>{
+    if(document.getElementById('yeni-surum')||Date.now()-son<6e4) return; son=Date.now();
+    try{
+      const r=await fetch('./',{method:'HEAD',cache:'no-cache'}), y=Date.parse(r.headers.get('last-modified'));
+      if(!r.ok||!(y>Date.parse(document.lastModified)+2000)) return;
+      const k=document.createElement('div'); k.id='yeni-surum'; k.setAttribute('role','status');
+      k.style.cssText='position:fixed;top:12px;left:12px;right:12px;z-index:90;max-width:26rem;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.7rem .9rem;border-radius:1rem;background:#312e81;color:#fff;font-size:.9rem;font-weight:800;box-shadow:0 8px 24px #0006';
+      k.innerHTML='<span>✨ Yeni sürüm hazır</span><button type="button" onclick="location.reload()" style="background:#fff;color:#312e81;border-radius:.7rem;padding:.5rem .9rem;font-weight:900">Yenile</button>';
+      document.body.appendChild(k);
+    }catch(e){}
+  };
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) surumBak(); });
+  window.addEventListener('focus',surumBak); window.addEventListener('load',()=>setTimeout(surumBak,3000)); setInterval(surumBak,10*6e4);
+})();
+</script>
 </body></html>
