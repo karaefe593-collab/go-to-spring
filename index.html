@@ -7271,16 +7271,44 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
             setTimeout(() => el.remove(), 2300);
         }
 
-        function speakText(text, btnEl = null) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
-            const clean = text.split('/')[0].replace(/\(.*?\)/g, '').trim();
-            const u = new SpeechSynthesisUtterance(clean);
-            u.lang = 'en-US';
-            u.rate = parseFloat(document.getElementById('speech-rate').value || '0.95');
-            window.speechSynthesis.speak(u);
+        // ---- Sesli okuma: İngilizce sesi açıkça seçer, İngilizce ses yoksa yanlış aksanla okumak yerine uyarır ----
+        let konusan = null, sesUyari = 0;
+        function ingilizceSes(yalnizCihaz) {
+            const puan = v => {
+                const dil = v.lang.replace('_', '-').toLowerCase(); let p = dil === 'en-us' ? 40 : dil === 'en-gb' ? 20 : 10;
+                if (/natural|premium|enhanced|google|samantha|siri/i.test(v.name)) p += 8;
+                if (/multilingual/i.test(v.name)) p -= 4;
+                if (!v.localService && !navigator.onLine) p -= 100;
+                if (v.default) p += 2;
+                return p;
+            };
+            return speechSynthesis.getVoices().filter(v => /^en([-_]|$)/i.test(v.lang) && (!yalnizCihaz || v.localService)).sort((a, b) => puan(b) - puan(a))[0] || null;
         }
+        function sesUyar(msg) { if (Date.now() - sesUyari > 6000) { sesUyari = Date.now(); showToast(msg, 'warning'); } }
+        function sesDurdur() { konusan = null; if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+        // bitince: okuma kendiliğinden bitince, olmayinca: okunamadığında çağrılır
+        function konus(metin, hiz, bitince, olmayinca, cihazdan) {
+            const olmadi = msg => { konusan = null; sesUyar(msg); if (olmayinca) olmayinca(); };
+            if (!('speechSynthesis' in window)) return olmadi('Bu tarayıcı sesli okumayı desteklemiyor.');
+            sesDurdur();
+            const ses = ingilizceSes(cihazdan);
+            if (!ses && speechSynthesis.getVoices().length) return olmadi('Bu tarayıcıda İngilizce ses yok. Uygulamayı Edge ya da Chrome ile aç.');
+            const u = new SpeechSynthesisUtterance(metin);
+            u.lang = ses ? ses.lang.replace('_', '-') : 'en-US'; if (ses) u.voice = ses; u.rate = hiz || 0.95;
+            u.onend = () => { if (konusan !== u) return; konusan = null; if (bitince) bitince(); };
+            u.onerror = e => {
+                if (konusan !== u || e.error === 'interrupted' || e.error === 'canceled') return;
+                if (!cihazdan && ses && !ses.localService && ingilizceSes(true)) return konus(metin, hiz, bitince, olmayinca, true); // internet sesi olmadı, cihazınkini dene
+                olmadi(navigator.onLine ? 'Ses çalınamadı, tekrar dene.' : 'Bu ses için internet gerekiyor.');
+            };
+            konusan = u; speechSynthesis.speak(u);
+        }
+        const sesHizi = () => parseFloat(document.getElementById('speech-rate').value) || 0.95;
+        if ('speechSynthesis' in window) speechSynthesis.getVoices(); // ses listesi önceden yüklensin
 
+        function speakText(text, btnEl = null) {
+            konus(text.split('/')[0].replace(/\(.*?\)/g, '').trim(), sesHizi());
+        }
         function updateAllStatsUI() {
             const learned = state.learnedIds.length;
             const total = WORDS_1000.length;
@@ -7683,21 +7711,20 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
         }
         function selectAndReadSentence(idx) { activeSentenceIndex = idx; updateSpotlightSentence(); renderBookSentences(); speakSelectedBookSentence(idx, isBookAutoPlaying); }
         function speakSelectedBookSentence(idx, auto) {
-            if (!('speechSynthesis' in window)) return;
-            window.speechSynthesis.cancel();
             const ch = READING_BOOK_CHAPTERS[activeChapterIdx];
             if (idx >= ch.sentences.length) { stopBookReading(); return; }
             activeSentenceIndex = idx; updateSpotlightSentence(); renderBookSentences();
-            const u = new SpeechSynthesisUtterance(ch.sentences[idx].en); u.lang = 'en-US'; u.rate = parseFloat(document.getElementById('speech-rate').value || '0.95');
-            u.onend = () => { if (isBookAutoPlaying && auto && activeSentenceIndex + 1 < ch.sentences.length) setTimeout(() => speakSelectedBookSentence(activeSentenceIndex + 1, true), 300); else if (isBookAutoPlaying) stopBookReading(); };
-            window.speechSynthesis.speak(u);
+            konus(ch.sentences[idx].en, sesHizi(), () => {
+                if (isBookAutoPlaying && auto && activeSentenceIndex + 1 < ch.sentences.length) setTimeout(() => { if (isBookAutoPlaying && !konusan) speakSelectedBookSentence(activeSentenceIndex + 1, true); }, 300);
+                else if (isBookAutoPlaying) stopBookReading();
+            }, () => { if (isBookAutoPlaying) stopBookReading(); });
         }
         function toggleAutoReadBook() {
             if (isBookAutoPlaying) stopBookReading();
             else { isBookAutoPlaying = true; document.getElementById('btn-book-play-pause').innerHTML = `<i data-lucide="pause" class="w-4 h-4"></i><span>Duraklat</span>`; lucide.createIcons(); speakSelectedBookSentence(activeSentenceIndex, true); }
         }
         function stopBookReading() {
-            isBookAutoPlaying = false; if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            isBookAutoPlaying = false; sesDurdur();
             const b = document.getElementById('btn-book-play-pause');
             if (b) { b.innerHTML = `<i data-lucide="play" class="w-4 h-4 fill-white"></i><span>Sesli Oku (Takip Et)</span>`; lucide.createIcons(); }
         }
@@ -9092,7 +9119,7 @@ If you had a free year, what would you do?|Boş bir yılın olsa ne yapardın?|\
   function stopRec(){ try{ rec && rec.abort(); }catch(e){} rec = null; }
   function listen(target){
     if (!SR || !R) return;
-    try{ speechSynthesis.cancel(); }catch(e){}
+    sesDurdur();
     stopRec(); R.listening = true; R.live = ''; R.err = ''; draw();
     rec = new SR(); rec.lang = 'en-US'; rec.interimResults = true; rec.maxAlternatives = 3; rec.continuous = false;
     let finalAlts = null;
@@ -9134,7 +9161,7 @@ If you had a free year, what would you do?|Boş bir yılın olsa ne yapardın?|\
   window.spMic = function(){ if (!R) return; if (R.listening){ try{ rec && rec.stop(); }catch(e){} return; } listen(R.target); };
   window.spSelf = function(){ if (!R) return; R.tries++; R.ok = true; R.cmp = null; R.onPass(R.tries === 1, true); window.FX && FX.ok(); draw(); };
   window.spListen = function(){ if (R) speak(R.target); };
-  window.spSlow = function(){ if (!R || !('speechSynthesis' in window)) return; try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(R.target); u.lang = 'en-US'; u.rate = 0.6; speechSynthesis.speak(u); }catch(e){} };
+  window.spSlow = function(){ if (R) konus(R.target, 0.6); };
   let drawing = false;
   function draw(liveOnly){
     if (liveOnly){ const l = document.querySelector('.sp-live'); if (l){ l.textContent = R.live || 'Dinliyorum…'; return; } }
@@ -9389,9 +9416,7 @@ html.dark .rv{background:rgba(15,23,42,.8)}
   }
   window.drSay=yavas=>{
     if(!sesVar||!list||!list[i]) return;
-    const u=new SpeechSynthesisUtterance(mode==='sent'?list[i].exEn:list[i].word); u.lang='en-US';
-    u.rate=yavas?.55:mode==='sent'?Math.min(.9,parseFloat(document.getElementById('speech-rate').value)||.9):.8;
-    speechSynthesis.cancel(); speechSynthesis.speak(u);
+    konus(mode==='sent'?list[i].exEn:list[i].word, yavas?.55:mode==='sent'?Math.min(.9,sesHizi()):.8);
   };
   function render(){
     let h='<div class="rv"><h2 class="font-black">Yazma ve dinleme testi</h2>';
@@ -9410,7 +9435,7 @@ html.dark .rv{background:rgba(15,23,42,.8)}
     document.getElementById('dr-in')?.focus();
   }
   window.drStart=m=>{mode=m;list=m==='sent'?cumlePool():pool();i=0;score=0;result=null;render();if(m!=='write')drSay();};
-  window.drBack=()=>{if(sesVar)speechSynthesis.cancel();mode=null;render();};
+  window.drBack=()=>{sesDurdur();mode=null;render();};
   window.drCheck=pas=>{
     if(result!==null) return;
     const v=pas?'':norm(document.getElementById('dr-in').value); if(!v&&!pas) return;
@@ -9957,7 +9982,7 @@ setTimeout(function(){
   }
   window.HIKAYELER = H;
   window.hkAc = () => { liste(); el('hk-modal').style.display = 'flex'; };
-  window.hkKapat = () => { el('hk-modal').style.display = 'none'; window.speechSynthesis && window.speechSynthesis.cancel(); };
+  window.hkKapat = () => { el('hk-modal').style.display = 'none'; sesDurdur(); };
   window.hkListe = liste;
   window.hkBasla = i => { h = H[i]; hata = 0; git('a'); };
   window.hkOku = () => speakText(h.d[n][0]);
