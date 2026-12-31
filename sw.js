@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const kok = self.registration.scope, adres = q.url.split(/[?#]/)[0];
   if (q.mode === 'navigate') {
     if (adres !== kok && adres !== kok + 'index.html') return;
-    e.respondWith(fetch(q).then(r => sakla('./', r)).catch(() => caches.match('./')));
+    e.respondWith(fetch(q.url, { cache: 'no-cache' }).then(r => sakla('./', r)).catch(() => caches.match('./')));
   } else if (FONT.test(q.url) || DOSYALAR.some(d => d !== './' && adres === kok + d)) {
     e.respondWith(caches.match(q).then(r => r || fetch(q).then(y => sakla(q, y))));
   }

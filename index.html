@@ -7268,11 +7268,11 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
             el.className = `${type === 'success' ? 'bg-emerald-600' : type === 'warning' ? 'bg-amber-500' : 'bg-slate-800'} text-white px-4 py-2 rounded-xl shadow-lg text-xs font-bold`;
             el.textContent = msg;
             c.appendChild(el);
-            setTimeout(() => el.remove(), 2300);
+            setTimeout(() => el.remove(), type === 'warning' ? 5000 : 2300);
         }
 
         // ---- Sesli okuma: İngilizce sesi açıkça seçer, İngilizce ses yoksa yanlış aksanla okumak yerine uyarır ----
-        let konusan = null, sesUyari = 0;
+        let konusan = null, sesUyari = 0, sesBekledi = false;
         function ingilizceSes(yalnizCihaz) {
             const puan = v => {
                 const dil = v.lang.replace('_', '-').toLowerCase(); let p = dil === 'en-us' ? 40 : dil === 'en-gb' ? 20 : 10;
@@ -7291,6 +7291,10 @@ heavy|hevi|ağır|Sıfat|This bag is heavy.|Bu çanta ağır.`.split('\n').forEa
             const olmadi = msg => { konusan = null; sesUyar(msg); if (olmayinca) olmayinca(); };
             if (!('speechSynthesis' in window)) return olmadi('Bu tarayıcı sesli okumayı desteklemiyor.');
             sesDurdur();
+            if (!sesBekledi && !speechSynthesis.getVoices().length) { // ses listesi henüz gelmediyse kısa süre bekle
+                sesBekledi = true; const bekle = konusan = {};
+                return void setTimeout(() => { if (konusan === bekle) konus(metin, hiz, bitince, olmayinca, cihazdan); }, 400);
+            }
             const ses = ingilizceSes(cihazdan);
             if (!ses && speechSynthesis.getVoices().length) return olmadi('Bu tarayıcıda İngilizce ses yok. Uygulamayı Edge ya da Chrome ile aç.');
             const u = new SpeechSynthesisUtterance(metin);
