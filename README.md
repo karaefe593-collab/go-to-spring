@@ -28,7 +28,7 @@ An app for Turkish speakers to learn English, from A1 to C1.
 
 ## What's inside?
 
-- 8,377 words and 48 reading books
+- 8,377 words and 53 reading books
 - A guided daily lesson: finish one step to open the next
 - A level test to find your starting point, and exams from A1 to C1
 - Word cards and quizzes checked by the app
@@ -108,3 +108,4 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 ### 12. New logo and an Android app (January 2, 2027)
 - A new animated logo: a willow tree growing out of an open book
 - An Android package (APK) that opens the app full screen
+- Five long stories of 60 sentences, one for each level, and 15 sentences on every book page
