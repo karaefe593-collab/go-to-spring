@@ -109,3 +109,4 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - A new animated logo: a willow tree growing out of an open book
 - An Android package (APK) that opens the app full screen
 - Five long stories of 60 sentences, one for each level, and 15 sentences on every book page
+- The 20 short books are now three times longer
