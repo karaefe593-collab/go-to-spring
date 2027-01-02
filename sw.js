@@ -1,5 +1,5 @@
 // Sayfa önce ağdan gelir (güncellemeler görünsün), internet yoksa kayıtlı kopya açılır.
-const AD = 'gts-1';
+const AD = 'gts-2';
 const DOSYALAR = ['./', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 const FONT = /^https:\/\/fonts\.(googleapis|gstatic)\.com\//;
 self.addEventListener('install', e => e.waitUntil(caches.open(AD).then(c => c.addAll(DOSYALAR)).then(() => self.skipWaiting())));

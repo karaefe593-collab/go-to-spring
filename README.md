@@ -1,5 +1,7 @@
 # 🌱 Go to Spring
 
+<img src="screenshots/logo.svg" alt="Go to Spring logo: a willow tree growing out of an open book" width="180">
+
 An app for Turkish speakers to learn English, from A1 to C1.
 
 **▶ Open the app:** https://karaefe593-collab.github.io/go-to-spring/
@@ -102,3 +104,7 @@ The app's interface is in Turkish. Progress is saved on the device you use. To m
 - Longer speaking rounds: 12 sentences or 15 words
 - An open window now tells you when a new version is ready
 - The level test now mixes vocabulary, grammar and sentence questions, ten per level
+
+### 12. New logo and an Android app (January 2, 2027)
+- A new animated logo: a willow tree growing out of an open book
+- An Android package (APK) that opens the app full screen
